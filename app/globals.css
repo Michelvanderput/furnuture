@@ -1026,3 +1026,28 @@ input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-dat
 /* Lead time (number + unit) needs a whole row on a phone; the two dates share the next one. */
 .delivery .field-row > .field:first-child { grid-column: 1 / -1; }
 .delivery .field-row input[type="date"] { min-width: 0; }
+
+/* Finance: two deposits and own money */
+:root { --fund-bouwdepot: #1f4db8; --fund-verduurzaming: #0b7285; --fund-eigen: #ffc81e; }
+@media (prefers-color-scheme: dark) { :root { --fund-bouwdepot: #8fb0ff; --fund-verduurzaming: #4cc9e0; --fund-eigen: #ffc81e; } }
+.finance-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+@media (min-width: 960px) { .finance-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-7); } .funding { border-left: 1px solid var(--line); padding-left: var(--space-7); } }
+@media (max-width: 959px) { .funding { border-top: 1px solid var(--line); padding-top: var(--space-6); } }
+.fund-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; background: var(--ink); }
+.fund-bouwdepot .fund-dot { background: var(--fund-bouwdepot); }
+.fund-verduurzaming .fund-dot { background: var(--fund-verduurzaming); }
+.fund-eigen .fund-dot { background: var(--fund-eigen); box-shadow: inset 0 0 0 1px rgba(27, 31, 34, 0.35); }
+.sourcebar { display: flex; height: 14px; gap: 2px; border-radius: 2px; overflow: hidden; }
+.sourcebar span { display: block; min-width: 4px; }
+.sourcebar .fund-bouwdepot { background: var(--fund-bouwdepot); }
+.sourcebar .fund-verduurzaming { background: var(--fund-verduurzaming); }
+.sourcebar .fund-eigen { background: var(--fund-eigen); }
+.legend .fund-dot { margin-right: 6px; }
+.depot { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.depot-name { display: inline-flex; align-items: center; font-size: 16px; }
+.depot-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.depot-amount { display: block; width: 150px; flex: none; }
+.depot-amount input { min-height: 40px; }
+.split.compact { border-top: 0; padding-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.split dd.bad { color: var(--danger); }
+.fund-picker .segmented button { padding: 0 6px; font-size: 13.5px; }

@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarBlank, Receipt, Warning } from "@phosphor-icons/react";
+import { Bank, CalendarBlank, Receipt, Warning } from "@phosphor-icons/react";
+import { FUNDS } from "@/lib/finance";
 import { KINDS, RENO_STATUS, taskCost, taskEnd } from "@/lib/renovation";
 import { euro } from "@/lib/shopping";
 import { patchTask } from "@/lib/tasks";
@@ -50,6 +51,11 @@ export function TaskRow({ task, showRooms = true, late }: { task: Task; showRoom
         <span className="meta">
           {showRooms && <span>{rooms.length ? rooms.join(", ") : "Hele huis"}</span>}
           <span className="chip">{task.who === "zelf" ? "Zelf" : "Vakman"}</span>
+          {task.fund && task.fund !== "eigen" && (
+            <span className="chip">
+              <I icon={Bank} size={13} /> {FUNDS.find((f) => f.id === task.fund)?.short}
+            </span>
+          )}
           {chosen ? (
             <span className="chip ok">
               <I icon={Receipt} size={13} /> {chosen.company}

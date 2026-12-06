@@ -5,7 +5,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { productThumb } from "@/lib/images";
 import { chooseAlternative, isPlaceholder, duplicateItem, makeOptionOf, moveItem, patchItem, removeItem, rivalOf } from "@/lib/items";
 import { itemFromLink, priceChange, refreshPrice } from "@/lib/products";
-import { alternativesOf, euro, lineCost, shortName, STATUS } from "@/lib/shopping";
+import { alternativesOf, euro, isChosen, lineCost, shortName, STATUS } from "@/lib/shopping";
 import type { Category, Item } from "@/lib/types";
 import { ArrowSquareOut, ArrowsClockwise, Copy, Plus, Scales, Star, Trash } from "@phosphor-icons/react";
 import { useApp } from "./app";
@@ -13,6 +13,7 @@ import { I, STATUS_ICON } from "./icons";
 import { Img } from "./Img";
 import { DeliveryFields } from "./Delivery";
 import { AskButton } from "./Notifications";
+import { FundPicker } from "./FundPicker";
 import { Receipts } from "./Receipts";
 import { ShopSearch } from "./StandardList";
 import { ItemThumb, Price } from "./ItemRow";
@@ -258,6 +259,10 @@ export function ItemSheet({ id, onClose }: { id: string; onClose: () => void }) 
           )}
         </div>
       </div>
+
+      {!main && (
+        <FundPicker value={item.fund} onChange={(fund) => set({ fund })} cost={lineCost(item).value} counted={isChosen(item)} furniture />
+      )}
 
       {!main && <DeliveryFields item={item} />}
 

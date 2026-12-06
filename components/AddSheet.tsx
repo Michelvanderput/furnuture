@@ -7,11 +7,12 @@ import { addItems, addOrFill, makeOptionOf, patchItem, rivalOf } from "@/lib/ite
 import { itemFromLink, sameLink } from "@/lib/products";
 import { newId } from "@/lib/rooms";
 import { extractLinks, shortName } from "@/lib/shopping";
-import type { Category, Item } from "@/lib/types";
+import type { Category, Fund, Item } from "@/lib/types";
 import { LinkSimple, PencilSimple } from "@phosphor-icons/react";
 import { useApp } from "./app";
 import { I } from "./icons";
 import { PasteButton } from "./PasteButton";
+import { FundPicker } from "./FundPicker";
 import { ProductBookmarklet } from "./ProductBookmarklet";
 import { EuroInput, Sheet, type ToastAction } from "./ui";
 
@@ -35,6 +36,8 @@ export function AddSheet({ roomId: initialRoom, alternativeOf, links: initialLin
   const main = alternativeOf ? project.items.find((i) => i.id === alternativeOf) : undefined;
   const [roomId, setRoomId] = useState<string | null>(main?.roomId ?? initialRoom ?? null);
   const [mode, setMode] = useState<Mode>("link");
+  // Paid from: an option follows the product it competes with.
+  const [fund, setFund] = useState<Fund | undefined>(main?.fund);
   const [text, setText] = useState(initialLinks?.join("\n") ?? "");
   const [busy, setBusy] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
@@ -60,7 +63,7 @@ export function AddSheet({ roomId: initialRoom, alternativeOf, links: initialLin
         continue;
       }
       if (error) failed.push(blocked ? `${error} Hij staat al op je lijst.` : `${error} De link staat op je lijst; vul naam en prijs zelf in.`);
-      added.push({ ...item, alternativeOf, must: main?.must });
+      added.push({ ...item, alternativeOf, must: main?.must, fund });
     }
     setBusy("");
     if (added.length) {
@@ -145,6 +148,8 @@ export function AddSheet({ roomId: initialRoom, alternativeOf, links: initialLin
         )}
       </div>
 
+      {!main && <FundPicker value={fund} onChange={setFund} furniture />}
+
       {mode === "link" && (
         <div className="stack">
           <div className="stack tight">
@@ -187,13 +192,13 @@ export function AddSheet({ roomId: initialRoom, alternativeOf, links: initialLin
         </div>
       )}
 
-      {mode === "zelf" && <Manual roomId={roomId} alternativeOf={alternativeOf} onDone={onClose} />}
+      {mode === "zelf" && <Manual roomId={roomId} alternativeOf={alternativeOf} fund={fund} onDone={onClose} />}
     </Sheet>
   );
 }
 
 /** Typed in: something to find later ("Eettafel ± € 400"), with a link added when you found it. */
-function Manual({ roomId, alternativeOf, onDone }: { roomId: string | null; alternativeOf?: string; onDone: () => void }) {
+function Manual({ roomId, alternativeOf, fund, onDone }: { roomId: string | null; alternativeOf?: string; fund?: Fund; onDone: () => void }) {
   const { update, toast } = useApp();
   const [title, setTitle] = useState("");
   const [estimate, setEstimate] = useState<number | undefined>();
@@ -218,6 +223,7 @@ function Manual({ roomId, alternativeOf, onDone }: { roomId: string | null; alte
           addedAt: Date.now(),
           source: "manual",
           alternativeOf,
+          fund,
         };
         update(addItems([item]));
         toast(`${shortName(item.title, 40)} toegevoegd`);

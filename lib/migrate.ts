@@ -76,7 +76,17 @@ export function migrate(raw: unknown): Project {
     renovation: migrateRenovation(r.renovation),
     budget: typeof r.budget === "number" ? r.budget : undefined,
     style: typeof r.style === "string" ? r.style : undefined,
+    funds: cleanFunds(r.funds),
   };
+}
+
+/** The deposits' amounts, as non-negative numbers only. */
+function cleanFunds(raw: unknown): Project["funds"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const f = raw as Record<string, unknown>;
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
+  const out = { bouwdepot: num(f.bouwdepot), verduurzaming: num(f.verduurzaming) };
+  return out.bouwdepot === undefined && out.verduurzaming === undefined ? undefined : out;
 }
 
 function migrateRenovation(raw: unknown): Renovation | undefined {

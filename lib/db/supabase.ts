@@ -87,13 +87,24 @@ function cleanHouse(h: HouseFields): Record<string, unknown> {
   return Object.fromEntries(HOUSE_COLUMNS.filter((c) => c in h).map((c) => [c, h[c] ?? null]));
 }
 
+/**
+ * `funds` (the deposits) needs the column from the funds migration. Without it everything
+ * else must still save, so a write that fails on that column is tried again without it.
+ */
+const withoutFunds = (b: Record<string, unknown>) => Object.fromEntries(Object.entries(b).filter(([k]) => k !== "funds"));
+const missingFunds = (e: unknown) => e instanceof DbError && e.status === 400 && /funds/i.test(e.message);
+async function writeHouse(path: string, method: string, prefer: string, body: Record<string, unknown>): Promise<Response> {
+  try {
+    return await rest(path, { method, prefer, body: JSON.stringify(body) });
+  } catch (e) {
+    if (!missingFunds(e)) throw e;
+    return rest(path, { method, prefer, body: JSON.stringify(withoutFunds(body)) });
+  }
+}
+
 export async function createHouse(slug: string, house: HouseFields): Promise<HouseInfo> {
   if (await findHouse(slug)) throw new DbError("Er is al een woning met deze naam", 409);
-  const res = await rest("houses?select=id,slug,name,title,updated_at", {
-    method: "POST",
-    prefer: "return=representation",
-    body: JSON.stringify({ ...cleanHouse(house), slug }),
-  });
+  const res = await writeHouse("houses?select=id,slug,name,title,updated_at", "POST", "return=representation", { ...cleanHouse(house), slug });
   const [created] = (await res.json()) as HouseInfo[];
   return created;
 }
@@ -133,11 +144,7 @@ export async function applyChanges(id: string, changes: Changes): Promise<string
       await rest(`${table}?house_id=eq.${q(id)}&id=in.(${q(list)})`, { method: "DELETE", prefer: "return=minimal" });
     }
   }
-  const res = await rest(`houses?id=eq.${q(id)}&select=updated_at`, {
-    method: "PATCH",
-    prefer: "return=representation",
-    body: JSON.stringify({ ...(changes.house ? cleanHouse(changes.house) : {}), updated_at: new Date().toISOString() }),
-  });
+  const res = await writeHouse(`houses?id=eq.${q(id)}&select=updated_at`, "PATCH", "return=representation", { ...(changes.house ? cleanHouse(changes.house) : {}), updated_at: new Date().toISOString() });
   const [h] = (await res.json()) as { updated_at: string }[];
   if (!h) throw new DbError("Woning niet gevonden", 404);
   return h.updated_at;

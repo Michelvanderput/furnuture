@@ -10,6 +10,7 @@ import type { RenoKind, Task } from "@/lib/types";
 import { useApp } from "./app";
 import { I, RENO_STATUS_ICON } from "./icons";
 import { AskButton } from "./Notifications";
+import { FundPicker } from "./FundPicker";
 import { Receipts } from "./Receipts";
 import { EuroInput, Sheet, Stepper } from "./ui";
 
@@ -145,6 +146,8 @@ export function TaskSheet({ id, onClose }: { id: string; onClose: () => void }) 
           <strong style={{ color: c.firm ? "var(--ink)" : "var(--estimate)" }}>{c.known ? `${c.firm ? "" : "± "}${euro(c.value)}` : "onbekend"}</strong>
         </span>
       </div>
+
+      {task.title && <FundPicker value={task.fund} onChange={(fund) => set({ fund })} cost={c.value} kind={task.kind} />}
 
       {task.who === "vakman" && (
         <div className="stack">

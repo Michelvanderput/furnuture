@@ -1,41 +1,40 @@
 "use client";
 
-import { ArrowRight, Check, Scales, TrendDown, Tray } from "@phosphor-icons/react";
-import { renovationOf, renoTotals } from "@/lib/renovation";
+import { ArrowRight, Check, TrendDown, Tray } from "@phosphor-icons/react";
+import { finance } from "@/lib/finance";
 import { patchItem } from "@/lib/items";
+import { renovationOf } from "@/lib/renovation";
 import { priceChange } from "@/lib/products";
 import { roomPhotos } from "@/lib/rooms";
 import { href } from "@/lib/route";
-import { euro, itemsIn, mainItems, suggestSplit, totals } from "@/lib/shopping";
+import { euro, itemsIn, mainItems, totals } from "@/lib/shopping";
 import type { Project } from "@/lib/types";
 import { useApp } from "./app";
 import { HouseHero } from "./HouseView";
 import { PlanningCard } from "./Delivery";
+import { FinanceOverview } from "./FinanceOverview";
 import { Ruler } from "./Ruler";
 import { NotificationSuggestion } from "./Notifications";
 import { HouseStarter } from "./StandardList";
 import { I, RoomIcon } from "./icons";
 import { Img } from "./Img";
 import { ItemRow } from "./ItemRow";
-import { BudgetBar, EuroInput } from "./ui";
+import { BudgetBar } from "./ui";
 
 export function Dashboard() {
-  const { project, update, toast } = useApp();
-  const t = totals(project.items);
-  const reno = renovationOf(project);
-  const rt = renoTotals(reno.tasks);
-  const budget = project.budget;
-  const allBudget = (budget ?? 0) + (reno.budget ?? 0);
-  const committed = t.planned + rt.total;
-  const left = allBudget ? allBudget - committed : undefined;
+  const { project, update } = useApp();
+  // With money in play the overview comes right after the ruler; before that the first steps matter more.
+  const money = finance(project);
+  // (Not the amounts typed into the card itself: the card must not move while you type.)
+  const hasMoney = money.total.planned > 0 || money.ideas > 0;
   const drops = mainItems(project.items).filter((i) => (priceChange(i) ?? 0) < 0);
   const loose = mainItems(itemsIn(project.items, null));
-  const combined = { ...t, planned: committed, estimated: t.estimated + rt.estimated, spent: t.spent + rt.done };
 
   return (
     <section className="page">
       <HouseHero link />
       <Ruler />
+      {hasMoney && <FinanceOverview />}
       <NextSteps project={project} />
       <NotificationSuggestion />
       <div className="starter">
@@ -43,78 +42,9 @@ export function Dashboard() {
       </div>
       <PlanningCard />
 
-      <div className="grid two" style={{ alignItems: "start" }}>
-        <div className="card stack budget-card" style={{ gap: 16 }}>
-          <h2>Geld</h2>
-          <div className="stack tight">
-            <span className="money-big num">{euro(committed)}</span>
-            <span className={`small ${left !== undefined && left < 0 ? "error strong" : "muted"}`}>
-              {left === undefined ? "gekozen, besteld en geklust. Stel een budget in om te zien wat er nog over is." : left >= 0 ? `van ${euro(allBudget)} budget · nog ${euro(left)} te besteden` : `${euro(-left)} boven je budget van ${euro(allBudget)}`}
-            </span>
-          </div>
-          <BudgetBar totals={combined} budget={allBudget || undefined} />
-          {t.ideas > 0 && (
-            <p className="small muted">
-              Kies je alle ideeën ook, dan is het ± {euro(committed + t.ideas)}
-              {allBudget ? (committed + t.ideas <= allBudget ? ` en blijft er ${euro(allBudget - committed - t.ideas)} over.` : `: ${euro(committed + t.ideas - allBudget)} boven je budget.`) : "."}
-            </p>
-          )}
-          <div className="legend">
-            <span>
-              <i style={{ background: "var(--ok)" }} />
-              Besteld of klaar
-            </span>
-            <span>
-              <i style={{ background: "var(--ink)" }} />
-              Gekozen
-            </span>
-            <span>
-              <i style={{ background: "var(--accent)" }} />
-              Geschat
-            </span>
-          </div>
-          <dl className="split">
-            <div>
-              <dt>Inrichting</dt>
-              <dd className="num">{euro(t.planned)}</dd>
-            </div>
-            <div>
-              <dt>Verbouwing</dt>
-              <dd className="num">{euro(rt.total)}</dd>
-            </div>
-            <div>
-              <dt>Al besteld of klaar</dt>
-              <dd className="num">{euro(t.spent + rt.done)}</dd>
-            </div>
-            {t.ideas > 0 && (
-              <div>
-                <dt title="Producten op Idee tellen pas mee als je ze kiest">Nog ideeën</dt>
-                <dd className="num muted">{euro(t.ideas)}</dd>
-              </div>
-            )}
-          </dl>
-          <label className="field">
-            Budget voor de inrichting
-            <EuroInput value={budget} onChange={(b) => update((p) => ({ ...p, budget: b }))} placeholder="bijv. 15000" />
-            <span className="hint">Het budget voor de verbouwing stel je in bij Verbouwing.</span>
-          </label>
-          {budget && project.rooms.length > 0 && (
-            <button
-              className="soft"
-              onClick={() => {
-                if (project.rooms.some((r) => r.budget) && !confirm("Het budget per kamer opnieuw verdelen? Wat je per kamer had ingesteld, wordt overschreven.")) return;
-                const split = suggestSplit(budget, project.rooms);
-                const before = project;
-                update((p) => ({ ...p, rooms: p.rooms.map((r) => ({ ...r, budget: split[r.id] })) }));
-                toast("Budget verdeeld over de kamers", () => update(() => before));
-              }}
-            >
-              <I icon={Scales} /> Verdeel over de kamers
-            </button>
-          )}
-        </div>
+      {!hasMoney && <FinanceOverview />}
 
-        <div className="card stack" style={{ gap: 8 }}>
+      <div className="card stack" style={{ gap: 8 }}>
           <div className="row between">
             <h2>Per kamer</h2>
             <a className="small strong row" style={{ gap: 4 }} href="#/kamers">
@@ -143,7 +73,6 @@ export function Dashboard() {
             );
           })}
         </div>
-      </div>
 
       {(drops.length > 0 || loose.length > 0) && (
         <div className="grid two" style={{ alignItems: "start" }}>

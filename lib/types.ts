@@ -81,6 +81,15 @@ export interface Room {
 /** Where an item is on the way from idea to in the house. */
 export type ItemStatus = "idee" | "gekozen" | "besteld" | "binnen";
 
+/** Where a purchase or job is paid from: the mortgage's building or sustainability deposit, or your own money. */
+export type Fund = "bouwdepot" | "verduurzaming" | "eigen";
+
+/** What is in each deposit, in euros (own money has no fixed amount). */
+export interface Funds {
+  bouwdepot?: number;
+  verduurzaming?: number;
+}
+
 /** A receipt or invoice kept with a purchase or a job: a photo or a PDF, stored as a data URL. */
 export interface Receipt {
   id: string;
@@ -134,6 +143,8 @@ export interface Item {
   deliveryDate?: string;
   /** Receipts and invoices of the purchase. */
   receipts?: Receipt[];
+  /** Paid from this deposit (empty: own money). */
+  fund?: Fund;
 }
 
 export interface Dims {
@@ -199,6 +210,8 @@ export interface Task {
   source?: "suggestie" | "ai" | "zelf";
   /** Invoices of the job. */
   receipts?: Receipt[];
+  /** Paid from this deposit (empty: own money). */
+  fund?: Fund;
 }
 
 export interface Renovation {
@@ -217,6 +230,8 @@ export interface Project {
   renovation?: Renovation;
   /** Total budget for furnishing, in euros. */
   budget?: number;
+  /** The mortgage's deposits. */
+  funds?: Funds;
   /** Preferred style, for the AI ("Scandinavisch, licht hout"). */
   style?: string;
 }

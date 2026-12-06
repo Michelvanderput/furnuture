@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Paperclip, Scales, Star, TrendDown, TrendUp } from "@phosphor-icons/react";
+import { Bank, Check, Paperclip, Scales, Star, TrendDown, TrendUp } from "@phosphor-icons/react";
+import { FUNDS } from "@/lib/finance";
 import { categoryLabel } from "@/lib/categories";
 import { patchItem } from "@/lib/items";
 import { priceChange } from "@/lib/products";
@@ -100,6 +101,11 @@ export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item
             </span>
           )}
           {!alt && <DeliveryChip item={item} />}
+          {item.fund && item.fund !== "eigen" && (
+            <span className="chip">
+              <I icon={Bank} size={13} /> {FUNDS.find((f) => f.id === item.fund)?.short}
+            </span>
+          )}
           {(item.receipts?.length ?? 0) > 0 && (
             <span className="chip" title="Bonnetje of factuur bewaard">
               <I icon={Paperclip} size={13} /> {item.receipts!.length === 1 ? "bon" : `${item.receipts!.length} bonnen`}

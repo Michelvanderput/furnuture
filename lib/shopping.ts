@@ -151,10 +151,10 @@ export function planCsv(project: Project): string {
   const cell = (v: string | number | undefined) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const num = (n: number | undefined) => (n === undefined ? "" : n.toFixed(2).replace(".", ","));
   const room = (id: string | null) => project.rooms.find((r) => r.id === id)?.name ?? "";
-  const rows = [["Kamer", "Product", "Winkel", "Soort", "Status", "Aantal", "Prijs per stuk", "Schatting", "Totaal", "Must-have", "Notitie", "Link"].map(cell).join(";")];
+  const rows = [["Kamer", "Product", "Winkel", "Soort", "Status", "Aantal", "Prijs per stuk", "Schatting", "Totaal", "Must-have", "Betaald uit", "Notitie", "Link"].map(cell).join(";")];
   for (const i of mainItems(project.items)) {
     rows.push(
-      [room(i.roomId), i.title, i.shop, categoryLabel(i.category), statusLabel(i.status).label, i.qty, num(i.price), num(i.estimate), num(lineCost(i).value), i.must ? "ja" : "", i.note, i.url]
+      [room(i.roomId), i.title, i.shop, categoryLabel(i.category), statusLabel(i.status).label, i.qty, num(i.price), num(i.estimate), num(lineCost(i).value), i.must ? "ja" : "", i.fund === "bouwdepot" ? "Bouwdepot" : i.fund === "verduurzaming" ? "Verduurzamingsdepot" : "Eigen geld", i.note, i.url]
         .map((v) => cell(v))
         .join(";"),
     );

@@ -56,7 +56,7 @@ const req = <T>(r: IDBRequest<T>) =>
 
 /** Budget and style are tiny and change together: one record, compared by value. */
 type Parts = { listing: unknown; rooms: unknown; items: unknown; renovation: unknown; settings: string };
-const partsOf = (p: Project): Parts => ({ listing: p.listing, rooms: p.rooms, items: p.items, renovation: p.renovation, settings: JSON.stringify({ budget: p.budget, style: p.style }) });
+const partsOf = (p: Project): Parts => ({ listing: p.listing, rooms: p.rooms, items: p.items, renovation: p.renovation, settings: JSON.stringify({ budget: p.budget, style: p.style, funds: p.funds }) });
 
 /** What was last written, per house and part: the next save compares against this. */
 const savedByHouse = new Map<string, Parts | null>();
@@ -77,13 +77,13 @@ export async function loadProject(house = ""): Promise<{ project: Project; curre
     const t = d.transaction(STORE).objectStore(STORE);
     if (format === FORMAT) {
       const [listing, rooms, items, renovation, settings] = await Promise.all(["listing", "rooms", "items", "renovation", "settings"].map((x) => req(t.get(k + x))));
-      let st: { budget?: number; style?: string } = {};
+      let st: { budget?: number; style?: string; funds?: Project["funds"] } = {};
       try {
         st = typeof settings === "string" ? JSON.parse(settings) : {};
       } catch {
         // keep defaults
       }
-      return { project: migrate({ listing, rooms, items, renovation, budget: st.budget, style: st.style }), current: true };
+      return { project: migrate({ listing, rooms, items, renovation, budget: st.budget, style: st.style, funds: st.funds }), current: true };
     }
     if (house) return null;
     if (format === 2) {

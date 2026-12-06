@@ -19,7 +19,7 @@ export const COLUMNS: Record<Table, string[]> = {
   tasks: ["id", "title", "kind", "room_ids", "who", "status", "estimate", "start", "days", "before_move", "chosen_quote", "position", "data"],
   quotes: ["id", "task_id", "company", "amount", "note", "contact", "added_at"],
 };
-export const HOUSE_COLUMNS = ["name", "funda_url", "title", "facts", "description", "budget", "style", "key_date", "move_date", "reno_budget"] as const;
+export const HOUSE_COLUMNS = ["name", "funda_url", "title", "facts", "description", "budget", "style", "key_date", "move_date", "reno_budget", "funds"] as const;
 export type HouseFields = Partial<Record<(typeof HOUSE_COLUMNS)[number], unknown>>;
 
 const n = <T>(v: T | undefined): T | null => (v === undefined ? null : v);
@@ -42,6 +42,7 @@ export function toRows(p: Project, name: string): { house: HouseFields; rows: Re
     key_date: n(r?.keyDate),
     move_date: n(r?.moveDate),
     reno_budget: n(r?.budget),
+    funds: n(p.funds),
   };
   const photos = (p.listing?.photos ?? []).map((ph, position) =>
     complete("photos", { id: ph.id, url: ph.url, room_type: ph.room, room_id: ph.roomId, position }),
@@ -147,6 +148,7 @@ export function fromRows(house: Record<string, unknown>, rows: Partial<Record<Ta
     renovation: house.key_date || house.move_date || house.reno_budget != null || tasks.length ? { keyDate: str(house.key_date)?.slice(0, 10), moveDate: str(house.move_date)?.slice(0, 10), budget: num(house.reno_budget), tasks } : undefined,
     budget: num(house.budget),
     style: str(house.style),
+    funds: house.funds ?? undefined,
   });
 }
 
