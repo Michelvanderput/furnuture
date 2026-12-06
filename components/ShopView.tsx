@@ -18,8 +18,11 @@ export function ShopView() {
   const { project, update, toast } = useApp();
   const [view, setView] = useState<View>("winkel");
   const [hideDone, setHideDone] = useState(true);
+  const [showIdeas, setShowIdeas] = useState(false);
   const [checking, setChecking] = useState("");
-  const items = mainItems(project.items).filter((i) => !hideDone || i.status !== "binnen");
+  // The shopping list is what has been chosen; ideas are not on it until you show them (the status view always has them).
+  const ideaCount = mainItems(project.items).filter((i) => i.status === "idee").length;
+  const items = mainItems(project.items).filter((i) => (!hideDone || i.status !== "binnen") && (view === "status" || showIdeas || i.status !== "idee"));
   const t = totals(project.items);
 
   async function checkPrices() {
@@ -102,10 +105,18 @@ export function ShopView() {
           </button>
         </div>
         {view !== "cijfers" && (
-          <label className="row small muted" style={{ gap: 6 }}>
-            <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} style={{ width: 18, minHeight: 0 }} />
-            Verberg wat in huis is
-          </label>
+          <div className="row wrap-row" style={{ gap: 16 }}>
+            <label className="row small muted" style={{ gap: 6 }}>
+              <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} style={{ width: 18, minHeight: 0 }} />
+              Verberg wat in huis is
+            </label>
+            {view === "winkel" && ideaCount > 0 && (
+              <label className="row small muted" style={{ gap: 6 }}>
+                <input type="checkbox" checked={showIdeas} onChange={(e) => setShowIdeas(e.target.checked)} style={{ width: 18, minHeight: 0 }} />
+                Ook ideeën ({ideaCount})
+              </label>
+            )}
+          </div>
         )}
       </div>
 
@@ -114,13 +125,14 @@ export function ShopView() {
           <span className="icon-badge accent">
             <I icon={ShoppingBag} size={28} />
           </span>
-          <strong>{hideDone && project.items.length ? "Alles staat in huis!" : "Nog niets op de lijst"}</strong>
+          <strong>{hideDone && project.items.length && !ideaCount ? "Alles staat in huis!" : ideaCount && !showIdeas ? "Nog niets gekozen" : "Nog niets op de lijst"}</strong>
+          {ideaCount > 0 && !showIdeas && <span className="small">Zet een idee op Gekozen om het hier te zien, of vink &quot;Ook ideeën&quot; aan.</span>}
         </div>
       )}
 
       {view === "winkel" &&
         byShop(items).map((g) => {
-          const open = g.items.filter((i) => !isBought(i));
+          const open = g.items.filter((i) => i.status === "gekozen");
           return (
             <div className="stack" key={g.shop}>
               <div className="row">

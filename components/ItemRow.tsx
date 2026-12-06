@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Scales, Star, TrendDown, TrendUp } from "@phosphor-icons/react";
+import { Check, Paperclip, Scales, Star, TrendDown, TrendUp } from "@phosphor-icons/react";
 import { categoryLabel } from "@/lib/categories";
 import { patchItem } from "@/lib/items";
 import { priceChange } from "@/lib/products";
@@ -55,7 +55,7 @@ export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item
   const plain = !item.url && item.price === undefined && !item.image && !item.thumb;
   return (
     <div className={`item${bought ? " is-bought" : ""}${alt ? " alt" : ""}${plain ? " plain" : ""}`}>
-      {check && (
+      {check && item.status !== "idee" && (
         <button
           className={`check${item.status === "binnen" ? " on" : ""}`}
           onClick={() => {
@@ -100,6 +100,11 @@ export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item
             </span>
           )}
           {!alt && <DeliveryChip item={item} />}
+          {(item.receipts?.length ?? 0) > 0 && (
+            <span className="chip" title="Bonnetje of factuur bewaard">
+              <I icon={Paperclip} size={13} /> {item.receipts!.length === 1 ? "bon" : `${item.receipts!.length} bonnen`}
+            </span>
+          )}
           {alt && <span className="chip">optie</span>}
         </span>
       </button>
@@ -111,8 +116,12 @@ export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item
             status={item.status}
             onClick={() => {
               const next = nextStatus(item.status);
+              const before = project;
               update(patchItem(item.id, { status: next }));
-              if (next === "binnen") toast(`${shortName(item.title)} staat in huis`);
+              // One tap moves the status on, so every step can be taken back; an order offers to keep the receipt.
+              if (next === "besteld") toast(`${shortName(item.title)} besteld`, () => update(() => before), (item.receipts?.length ?? 0) === 0 ? { label: "Bon bewaren", run: () => (openItem(item.id), setTimeout(() => document.querySelector(".receipts")?.scrollIntoView({ block: "center", behavior: "smooth" }), 350)) } : undefined);
+              else if (next === "binnen") toast(`${shortName(item.title)} staat in huis`, () => update(() => before));
+              else if (next === "idee") toast(`${shortName(item.title)} weer als idee`, () => update(() => before));
             }}
           />
         )}

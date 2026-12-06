@@ -13,6 +13,7 @@ import { I, STATUS_ICON } from "./icons";
 import { Img } from "./Img";
 import { DeliveryFields } from "./Delivery";
 import { AskButton } from "./Notifications";
+import { Receipts } from "./Receipts";
 import { ShopSearch } from "./StandardList";
 import { ItemThumb, Price } from "./ItemRow";
 import { EuroInput, Sheet, Stepper } from "./ui";
@@ -259,6 +260,10 @@ export function ItemSheet({ id, onClose }: { id: string; onClose: () => void }) 
       </div>
 
       {!main && <DeliveryFields item={item} />}
+
+      {!main && (item.status === "besteld" || item.status === "binnen" || (item.receipts?.length ?? 0) > 0) && (
+        <Receipts list={item.receipts} onChange={(receipts) => set({ receipts: receipts.length ? receipts : undefined })} empty="Bewaar het bonnetje of de factuur: handig voor garantie en retour." />
+      )}
 
       <div>
         <AskButton open={`item:${item.id}`} about={item.title} />

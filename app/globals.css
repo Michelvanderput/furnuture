@@ -1013,3 +1013,16 @@ input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-dat
 @media (max-width: 560px) { .sm-hide { display: none; } .page-head > button[aria-label="Kamer bewerken"] { width: var(--target); padding: 0; } .page-head:has(> .row.top) { flex-wrap: nowrap; align-items: flex-start; } }
 .item.plain .plain-icon { background: var(--surface-2); color: var(--ink-2); }
 @media (pointer: coarse) { .print-btn { display: none; } }
+
+/* Receipts and invoices */
+.receipt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.receipt-list li { display: flex; align-items: center; gap: var(--space-2); padding: 6px 8px 6px 6px; }
+.receipt-list li + li { border-top: 1px solid var(--line); }
+.receipt-open { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0; min-height: 56px; padding: 0; border: 0; background: transparent; text-align: left; font-weight: 400; color: var(--ink); justify-content: flex-start; white-space: normal; }
+.receipt-open:hover { text-decoration: none; background: transparent; }
+.receipt-thumb { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--line); background: var(--surface-2); }
+.receipt-thumb.pdf { display: grid; place-items: center; color: var(--danger); }
+.block { display: block; }
+/* Lead time (number + unit) needs a whole row on a phone; the two dates share the next one. */
+.delivery .field-row > .field:first-child { grid-column: 1 / -1; }
+.delivery .field-row input[type="date"] { min-width: 0; }

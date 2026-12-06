@@ -10,6 +10,7 @@ import type { RenoKind, Task } from "@/lib/types";
 import { useApp } from "./app";
 import { I, RENO_STATUS_ICON } from "./icons";
 import { AskButton } from "./Notifications";
+import { Receipts } from "./Receipts";
 import { EuroInput, Sheet, Stepper } from "./ui";
 
 export function TaskSheet({ id, onClose }: { id: string; onClose: () => void }) {
@@ -205,6 +206,10 @@ export function TaskSheet({ id, onClose }: { id: string; onClose: () => void }) 
             </button>
           </form>
         </div>
+      )}
+
+      {task.title && (task.status === "bezig" || task.status === "klaar" || (task.receipts?.length ?? 0) > 0) && (
+        <Receipts list={task.receipts} title="Factuur of bon" onChange={(receipts) => set({ receipts: receipts.length ? receipts : undefined })} empty="Bewaar de factuur van de vakman of het bonnetje van het materiaal." />
       )}
 
       {task.title && (

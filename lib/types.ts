@@ -81,6 +81,15 @@ export interface Room {
 /** Where an item is on the way from idea to in the house. */
 export type ItemStatus = "idee" | "gekozen" | "besteld" | "binnen";
 
+/** A receipt or invoice kept with a purchase or a job: a photo or a PDF, stored as a data URL. */
+export interface Receipt {
+  id: string;
+  name: string;
+  kind: "foto" | "pdf";
+  url: string;
+  addedAt: number;
+}
+
 /** Something to buy for a room: from a webshop link, a screenshot, the AI or typed in. */
 export interface Item {
   id: string;
@@ -123,6 +132,8 @@ export interface Item {
   orderedAt?: string;
   /** Expected delivery (YYYY-MM-DD), e.g. from the order confirmation; else ordered + delivery time. */
   deliveryDate?: string;
+  /** Receipts and invoices of the purchase. */
+  receipts?: Receipt[];
 }
 
 export interface Dims {
@@ -186,6 +197,8 @@ export interface Task {
   why?: string;
   addedAt: number;
   source?: "suggestie" | "ai" | "zelf";
+  /** Invoices of the job. */
+  receipts?: Receipt[];
 }
 
 export interface Renovation {

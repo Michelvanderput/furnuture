@@ -158,12 +158,13 @@ export function Lightbox({ photos, index, onClose }: { photos: string[]; index: 
   const [i, setI] = useState(index);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // The photo closes alone: the sheet behind it listens for Escape too.
+      if (e.key === "Escape") (e.stopImmediatePropagation(), onClose());
       if (e.key === "ArrowRight") setI((n) => (n + 1) % photos.length);
       if (e.key === "ArrowLeft") setI((n) => (n - 1 + photos.length) % photos.length);
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
   }, [photos.length, onClose]);
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={`Foto ${i + 1} van ${photos.length}`} onClick={(e) => e.target === e.currentTarget && onClose()}>

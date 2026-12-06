@@ -53,6 +53,12 @@ export function Dashboard() {
             </span>
           </div>
           <BudgetBar totals={combined} budget={allBudget || undefined} />
+          {t.ideas > 0 && (
+            <p className="small muted">
+              Kies je alle ideeën ook, dan is het ± {euro(committed + t.ideas)}
+              {allBudget ? (committed + t.ideas <= allBudget ? ` en blijft er ${euro(allBudget - committed - t.ideas)} over.` : `: ${euro(committed + t.ideas - allBudget)} boven je budget.`) : "."}
+            </p>
+          )}
           <div className="legend">
             <span>
               <i style={{ background: "var(--ok)" }} />
