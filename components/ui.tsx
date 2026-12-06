@@ -97,7 +97,7 @@ export function BudgetBar({ totals, budget }: { totals: Totals; budget?: number 
   );
 }
 
-export function StatusPill({ status, onClick }: { status: ItemStatus; onClick?: () => void }) {
+export function StatusPill({ status, onClick, disabled }: { status: ItemStatus; onClick?: () => void; disabled?: boolean }) {
   const s = statusLabel(status);
   const content = (
     <>
@@ -106,7 +106,7 @@ export function StatusPill({ status, onClick }: { status: ItemStatus; onClick?: 
     </>
   );
   return onClick ? (
-    <button className={`chip status status-${status}`} onClick={onClick} title="Tik voor de volgende stap" aria-label={`Status: ${s.label}. Tik voor de volgende stap`}>
+    <button className={`chip status status-${status}`} onClick={onClick} disabled={disabled} title="Tik voor de volgende stap" aria-label={`Status: ${s.label}. Tik voor de volgende stap`}>
       {content}
     </button>
   ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeft, CaretDown, CaretRight, Check, Hammer, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
+import { ArrowLeft, CaretDown, CaretRight, Check, Hammer, ListChecks, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
 import { CATEGORIES } from "@/lib/categories";
 import { patchRoom, removeRoom } from "@/lib/items";
 import { FURNISHABLE, roomPhotos } from "@/lib/rooms";
@@ -17,6 +17,7 @@ import { addTasks } from "@/lib/tasks";
 import { CategoryIcon, I, RoomIcon } from "./icons";
 import { Img } from "./Img";
 import { ItemRow } from "./ItemRow";
+import { rowSelect, SelectBar, useSelection, type Selection } from "./Selection";
 import { StandardList } from "./StandardList";
 import { BudgetBar, EuroInput, Lightbox, Sheet } from "./ui";
 
@@ -38,6 +39,7 @@ export function RoomView({ roomId }: { roomId: string }) {
   const [sort, setSort] = useState<"soort" | "prijs" | "nieuw">("soort");
   const [lightbox, setLightbox] = useState<number | null>(null);
   const [editing, setEditing] = useState(false);
+  const sel = useSelection();
 
   const list = useMemo(() => {
     const main = mainItems(all).filter((i) =>
@@ -149,6 +151,11 @@ export function RoomView({ roomId }: { roomId: string }) {
               <option value="prijs">Duurste eerst</option>
               <option value="nieuw">Nieuwste eerst</option>
             </select>
+            {all.length > 0 && (
+              <button className="small" aria-pressed={sel.on} onClick={() => (sel.on ? sel.stop() : sel.start())}>
+                <I icon={ListChecks} /> {sel.on ? "Klaar" : "Selecteren"}
+              </button>
+            )}
           </div>
         </div>
 
@@ -173,18 +180,27 @@ export function RoomView({ roomId }: { roomId: string }) {
                   <span className="eyebrow">
                     <CategoryIcon category={g.key as Category} size={16} /> {g.label}
                   </span>
-                  <span className="small muted num">{groupTotal(g.items)}</span>
+                  <span className="row" style={{ gap: 10 }}>
+                    {sel.on && (
+                      <button className="small ghost" onClick={() => sel.toggleMany(g.items.map((i) => i.id))}>
+                        {g.items.every((i) => sel.has(i.id)) ? "Geen" : "Kies alles"}
+                      </button>
+                    )}
+                    <span className="small muted num">{groupTotal(g.items)}</span>
+                  </span>
                 </div>
               )}
               <div className="items">
                 {g.items.map((i) => (
-                  <ItemWithAlternatives key={i.id} item={i} />
+                  <ItemWithAlternatives key={i.id} item={i} sel={sel} />
                 ))}
               </div>
             </div>
           ))
         )}
       </div>
+
+      <SelectBar sel={sel} visible={list.map((i) => i.id)} />
 
       <RoomRenovation room={room} />
 
@@ -194,13 +210,13 @@ export function RoomView({ roomId }: { roomId: string }) {
   );
 }
 
-function ItemWithAlternatives({ item }: { item: Item }) {
+function ItemWithAlternatives({ item, sel }: { item: Item; sel: Selection }) {
   const { project } = useApp();
   const alts = alternativesOf(project.items, item.id);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <ItemRow item={item} alternatives={alts.length} />
+      <ItemRow item={item} alternatives={alts.length} select={rowSelect(sel, item.id)} />
       {alts.length > 0 && (
         <div style={{ padding: "4px 12px" }}>
           <button className="ghost small more-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>

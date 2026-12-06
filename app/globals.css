@@ -1051,3 +1051,35 @@ input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-dat
 .split.compact { border-top: 0; padding-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .split dd.bad { color: var(--danger); }
 .fund-picker .segmented button { padding: 0 6px; font-size: 13.5px; }
+
+/* Selecting several products */
+.pick { width: 28px; height: 28px; min-height: 28px; padding: 0; border-radius: 6px; flex-shrink: 0; border: 2px solid var(--ink); background: var(--surface); color: var(--ink); }
+.pick.on { background: var(--ink); color: var(--accent); }
+@media (pointer: coarse) { .pick { width: 34px; height: 34px; } }
+.item.picked { background: var(--accent-tint); }
+.item.picked:hover { background: var(--accent-tint); }
+.selectbar {
+  position: fixed; z-index: 40; left: 12px; right: 12px; margin: 0 auto; max-width: 720px;
+  bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  background: var(--primary); color: var(--on-primary); border-radius: 12px; box-shadow: var(--shadow-lg);
+}
+@media (min-width: 1025px) { .selectbar { bottom: 24px; } }
+.selectbar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.selectbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.selectbar select { width: auto; flex: 1 1 130px; min-height: 40px; padding: 6px 10px; background: color-mix(in srgb, var(--on-primary) 14%, transparent); color: var(--on-primary); border-color: color-mix(in srgb, var(--on-primary) 30%, transparent); font-size: 16px; }
+.selectbar select option { color: #1b1f22; background: #fff; }
+.selectbar select:disabled { opacity: 0.45; }
+.selectbar button.on-dark { color: var(--on-primary); }
+.selectbar button.on-dark:hover { background: color-mix(in srgb, var(--on-primary) 14%, transparent); color: var(--on-primary); }
+.selectbar .danger-on-dark { background: transparent; color: var(--on-primary); border-color: color-mix(in srgb, var(--on-primary) 40%, transparent); flex: 0 0 auto; }
+.selectbar .danger-on-dark:hover:not(:disabled) { background: var(--danger); border-color: var(--danger); color: #fff; }
+body:has(.selectbar) .fab { display: none; }
+body:has(.selectbar) .toast { bottom: calc(var(--nav-h) + 190px + env(safe-area-inset-bottom)); }
+@media (min-width: 1025px) { body:has(.selectbar) .toast { bottom: 170px; } }
+body:has(.selectbar) main.wrap { padding-bottom: 260px; }
+.pick:hover { background: var(--surface); }
+.pick.on:hover { background: var(--ink); }
+.selectbar select { flex: 1 1 0; min-width: 0; }
+.selectbar .danger-on-dark { min-width: 44px; padding: 0 12px; }
+@media (max-width: 560px) { .selectbar .danger-on-dark { padding: 0; width: 44px; } }

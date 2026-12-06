@@ -63,6 +63,12 @@ export const removeItem = (id: string) => (p: P): P => {
   };
 };
 
+/** Removes several items (each one's alternatives are handled as with a single removal). */
+export const removeItems = (ids: string[]) => (p: P): P => ids.reduce((acc, id) => removeItem(id)(acc), p);
+
+/** Moves several items (and their alternatives) to a room. */
+export const moveItems = (ids: string[], roomId: string | null) => (p: P): P => ids.reduce((acc, id) => moveItem(id, roomId)(acc), p);
+
 /** Makes an alternative the chosen one: the old main item becomes an alternative of it. */
 export const chooseAlternative = (altId: string) => (p: P): P => {
   const alt = p.items.find((i) => i.id === altId);

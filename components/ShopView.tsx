@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { backupFileName, shareOrDownload } from "@/lib/backup";
-import { ArrowsClockwise, DownloadSimple, Package, Printer, ShareNetwork, ShoppingBag } from "@phosphor-icons/react";
+import { ArrowsClockwise, DownloadSimple, ListChecks, Package, Printer, ShareNetwork, ShoppingBag } from "@phosphor-icons/react";
 import { CATEGORIES } from "@/lib/categories";
 import { patchItem, patchItems } from "@/lib/items";
 import { refreshPrice } from "@/lib/products";
@@ -10,6 +10,7 @@ import { byShop, euro, isBought, isChosen, itemsIn, lineCost, mainItems, planCsv
 import { useApp } from "./app";
 import { CategoryIcon, I, STATUS_ICON } from "./icons";
 import { ItemRow } from "./ItemRow";
+import { rowSelect, SelectBar, useSelection } from "./Selection";
 import { ShopLogo } from "./ui";
 
 type View = "winkel" | "status" | "cijfers";
@@ -20,6 +21,7 @@ export function ShopView() {
   const [hideDone, setHideDone] = useState(true);
   const [showIdeas, setShowIdeas] = useState(false);
   const [checking, setChecking] = useState("");
+  const sel = useSelection();
   // The shopping list is what has been chosen; ideas are not on it until you show them (the status view always has them).
   const ideaCount = mainItems(project.items).filter((i) => i.status === "idee").length;
   const items = mainItems(project.items).filter((i) => (!hideDone || i.status !== "binnen") && (view === "status" || showIdeas || i.status !== "idee"));
@@ -110,6 +112,9 @@ export function ShopView() {
               <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} style={{ width: 18, minHeight: 0 }} />
               Verberg wat in huis is
             </label>
+            <button className="small" aria-pressed={sel.on} onClick={() => (sel.on ? sel.stop() : sel.start())} disabled={!items.length}>
+              <I icon={ListChecks} /> {sel.on ? "Klaar" : "Selecteren"}
+            </button>
             {view === "winkel" && ideaCount > 0 && (
               <label className="row small muted" style={{ gap: 6 }}>
                 <input type="checkbox" checked={showIdeas} onChange={(e) => setShowIdeas(e.target.checked)} style={{ width: 18, minHeight: 0 }} />
@@ -143,7 +148,12 @@ export function ShopView() {
                     {g.items.length} {g.items.length === 1 ? "item" : "items"} · {euro(g.total)}
                   </span>
                 </div>
-                {open.length > 0 && g.shop !== "Nog te vinden" && (
+                {sel.on && (
+                  <button className="small ghost" onClick={() => sel.toggleMany(g.items.map((i) => i.id))}>
+                    {g.items.every((i) => sel.has(i.id)) ? "Geen" : "Kies alles"}
+                  </button>
+                )}
+                {!sel.on && open.length > 0 && g.shop !== "Nog te vinden" && (
                   <button
                     className="small soft no-print"
                     onClick={() => {
@@ -158,7 +168,7 @@ export function ShopView() {
               </div>
               <div className="items">
                 {g.items.map((i) => (
-                  <ItemRow key={i.id} item={i} showRoom check />
+                  <ItemRow key={i.id} item={i} showRoom check select={rowSelect(sel, i.id)} />
                 ))}
               </div>
             </div>
@@ -179,12 +189,14 @@ export function ShopView() {
               </div>
               <div className="items">
                 {list.map((i) => (
-                  <ItemRow key={i.id} item={i} showRoom />
+                  <ItemRow key={i.id} item={i} showRoom select={rowSelect(sel, i.id)} />
                 ))}
               </div>
             </div>
           );
         })}
+
+      {view !== "cijfers" && <SelectBar sel={sel} visible={items.map((i) => i.id)} />}
 
       {view === "cijfers" && <Figures />}
     </section>

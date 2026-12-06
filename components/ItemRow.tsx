@@ -14,7 +14,7 @@ import { CategoryIcon, I } from "./icons";
 import { Img } from "./Img";
 import { StatusPill } from "./ui";
 
-export function ItemThumb({ item, size }: { item: Item; size?: number }) {
+export function ItemThumb({ item, size, onOpen }: { item: Item; size?: number; onOpen?: () => void }) {
   const { openItem } = useApp();
   const [failed, setFailed] = useState(false);
   const src = failed ? undefined : (item.thumb ?? item.image);
@@ -23,8 +23,8 @@ export function ItemThumb({ item, size }: { item: Item; size?: number }) {
       type="button"
       className={`thumb${src ? "" : " placeholder"}`}
       style={size ? { width: size, height: size } : undefined}
-      onClick={() => openItem(item.id)}
-      aria-label={`${item.title} openen`}
+      onClick={() => (onOpen ? onOpen() : openItem(item.id))}
+      aria-label={onOpen ? `${item.title} selecteren` : `${item.title} openen`}
     >
       {src ? (
         <Img src={src} alt="" loading="lazy" onError={(e) => e.currentTarget.src.includes("/api/image") && setFailed(true)} />
@@ -47,16 +47,24 @@ export function Price({ item }: { item: Item }) {
 }
 
 /** One line of the shopping list. */
-export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item: Item; alternatives?: number; showRoom?: boolean; alt?: boolean; check?: boolean }) {
+export function ItemRow({ item, alternatives = 0, showRoom, alt, check, select }: { item: Item; alternatives?: number; showRoom?: boolean; alt?: boolean; check?: boolean; select?: { on: boolean; selected: boolean; toggle: () => void } }) {
   const { project, update, openItem, toast } = useApp();
   const room = showRoom ? project.rooms.find((r) => r.id === item.roomId) : undefined;
   const change = priceChange(item);
   const bought = isBought(item);
   // Something still to find (no link, no price, no photo): a one-line row, not a card with an empty photo.
   const plain = !item.url && item.price === undefined && !item.image && !item.thumb;
+  // While selecting, tapping the row ticks it instead of opening it.
+  const picking = !!select?.on && !alt;
+  const open = picking ? select!.toggle : () => openItem(item.id);
   return (
-    <div className={`item${bought ? " is-bought" : ""}${alt ? " alt" : ""}${plain ? " plain" : ""}`}>
-      {check && item.status !== "idee" && (
+    <div className={`item${bought ? " is-bought" : ""}${alt ? " alt" : ""}${plain ? " plain" : ""}${picking && select!.selected ? " picked" : ""}`}>
+      {picking && (
+        <button type="button" className={`pick${select!.selected ? " on" : ""}`} role="checkbox" aria-checked={select!.selected} aria-label={`${item.title} selecteren`} onClick={select!.toggle}>
+          {select!.selected && <I icon={Check} size={16} weight="bold" />}
+        </button>
+      )}
+      {!picking && check && item.status !== "idee" && (
         <button
           className={`check${item.status === "binnen" ? " on" : ""}`}
           onClick={() => {
@@ -75,9 +83,9 @@ export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item
           <CategoryIcon category={item.category} size={22} />
         </span>
       ) : (
-        <ItemThumb item={item} />
+        <ItemThumb item={item} onOpen={picking ? open : undefined} />
       )}
-      <button type="button" className="info" onClick={() => openItem(item.id)}>
+      <button type="button" className="info" onClick={open}>
         <span className="title">{item.title}</span>
         <span className="meta">
           {item.shop && <span>{item.shop}</span>}
@@ -120,6 +128,7 @@ export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item
         {!alt && (
           <StatusPill
             status={item.status}
+            disabled={picking}
             onClick={() => {
               const next = nextStatus(item.status);
               const before = project;

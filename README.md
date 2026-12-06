@@ -11,6 +11,7 @@ Live: https://furnuture-nine.vercel.app
 - **Zoeken bij winkels**: bij elk product zoeklinks naar winkels die dat verkopen (IKEA, Kwantum, Leen Bakker, JYSK, fonQ, Loods 5, Beter Bed, Coolblue, bol, Action, Marktplaats).
 - **Lijst per kamer**: plak een link uit (bijna) elke webshop; titel, foto, prijs, maten en soort komen vanzelf. Meerdere links tegelijk, of plak een link ergens op de pagina. Ook "nog te vinden"-items met een richtprijs.
 - **Bonnetjes en facturen**: bij een bestelde of binnengekomen aankoop (en bij een klus die bezig of klaar is) bewaar je een foto of PDF; een paperclip in de lijst laat zien dat er een bon is. Ze staan bij het product zelf, dus ze reizen mee met de woning (max. 6 per product, ± 650 kB per bestand).
+- **Meerdere producten tegelijk**: op de kamerpagina en bij Winkelen zet je met "Selecteren" meerdere producten tegelijk op een andere status (bijv. besteld), betaal je ze uit een depot, verplaats je ze naar een andere kamer of verwijder je ze; alles is met één tik ongedaan te maken.
 - **Status** per item: 💡 idee → 💚 gekozen → 📦 besteld → ✅ in huis. Aantal, must-have, notitie, maten.
 - **Opties vergelijken**: zet alternatieven naast elkaar (prijsverschil, maten) en kies er één; alleen de gekozen versie telt mee.
 - **Overzicht**: een liniaal van sleuteldag tot verhuisdag (vandaag, klussen en leveringen op dezelfde schaal), wat nu te doen valt, en één blok met geld: alleen wat gekozen, besteld of in huis is telt mee voor het budget; ideeën staan apart.
