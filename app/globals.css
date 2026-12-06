@@ -1045,7 +1045,7 @@ input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-dat
 .legend .fund-dot { margin-right: 6px; }
 .depot { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .depot-name { display: inline-flex; align-items: center; font-size: 16px; }
-.depot-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.depot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
 .depot-amount { display: block; width: 150px; flex: none; }
 .depot-amount input { min-height: 40px; }
 .split.compact { border-top: 0; padding-top: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1083,3 +1083,31 @@ body:has(.selectbar) main.wrap { padding-bottom: 260px; }
 .selectbar select { flex: 1 1 0; min-width: 0; }
 .selectbar .danger-on-dark { min-width: 44px; padding: 0 12px; }
 @media (max-width: 560px) { .selectbar .danger-on-dark { padding: 0; width: 44px; } }
+
+/* Financial overview: tiles, pipeline bar and table */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
+.tile.strong { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tile.strong .tile-label, .tile.strong .tile-sub { color: color-mix(in srgb, var(--on-accent) 78%, transparent); }
+.tile.muted .tile-value { color: var(--muted); }
+.tile-label { font-size: 13px; font-weight: 650; color: var(--muted); }
+.tile-value { font-size: clamp(20px, 5vw, 26px); font-weight: 800; font-stretch: 108%; letter-spacing: -0.02em; line-height: 1.15; }
+.tile-sub { font-size: 12.5px; color: var(--muted); }
+:root { --stage-idee: var(--line-strong); }
+.stagebar { display: flex; height: 16px; gap: 2px; border-radius: 3px; overflow: hidden; }
+.stagebar span { display: block; min-width: 4px; }
+.stagebar .stage-binnen, .stage-dot.stage-binnen { background: var(--ok); }
+.stagebar .stage-besteld, .stage-dot.stage-besteld { background: var(--info); }
+.stagebar .stage-gekozen, .stage-dot.stage-gekozen { background: var(--ink); }
+.stagebar .stage-idee, .stage-dot.stage-idee { background: repeating-linear-gradient(135deg, var(--stone) 0 3px, var(--surface-3) 3px 6px); }
+.stage-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.stagetable { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
+.stagetable th, .stagetable td { padding: 9px 4px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.stagetable thead th { font-size: 12.5px; font-weight: 700; color: var(--muted); border-bottom: 2px solid var(--ink); padding-top: 0; }
+.stagetable tbody th, .stagetable tfoot th { text-align: left; font-weight: 700; width: 27%; }
+.stagetable td.r, .stagetable th.r { text-align: right; }
+.stagetable tfoot th, .stagetable tfoot td { border-bottom: 0; border-top: 2px solid var(--ink); font-weight: 800; }
+.stagetable .muted { color: var(--muted); }
+.budgetline { padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); }
+@media (min-width: 560px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .stagetable { font-size: 15px; } }
+@media (min-width: 960px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

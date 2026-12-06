@@ -40,6 +40,18 @@ describe("finance", () => {
     expect(sum("planned")).toBe(f.total.planned);
     expect(sum("spent")).toBe(f.total.spent);
   });
+  it("lays the money out per stage: ideas apart, jobs mapped to chosen, ordered and in the house", () => {
+    expect(f.stages.items.idee).toEqual({ value: 999, count: 1 });
+    expect(f.stages.items.gekozen).toEqual({ value: 700, count: 2 });
+    expect(f.stages.items.besteld).toEqual({ value: 1000, count: 1 });
+    expect(f.stages.reno.gekozen).toEqual({ value: 3700, count: 2 });
+    expect(f.stages.reno.binnen).toEqual({ value: 5000, count: 1 });
+    const under = finance(project([], [task({ estimate: 800, status: "bezig" })]));
+    expect(under.stages.reno.besteld.value).toBe(800);
+    expect(under.total.spent).toBe(800);
+    const sum = (s: "gekozen" | "besteld" | "binnen") => f.stages.all[s].value;
+    expect(sum("gekozen") + sum("besteld") + sum("binnen")).toBe(f.total.planned);
+  });
   it("has no left-over until a deposit is filled in", () => {
     const none = finance(project([item({ price: 100, fund: "bouwdepot" })], []));
     expect(none.funds.bouwdepot.left).toBeUndefined();

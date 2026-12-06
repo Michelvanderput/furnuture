@@ -1,9 +1,9 @@
 "use client";
 
 import { Scales } from "@phosphor-icons/react";
-import { DEPOTS, finance, fundLabel, type FundSummary } from "@/lib/finance";
-import { renovationOf, renoTotals } from "@/lib/renovation";
-import { euro, suggestSplit, totals } from "@/lib/shopping";
+import { DEPOTS, finance, fundLabel, STAGES, type FundSummary, type Stage, type Stages } from "@/lib/finance";
+import { renovationOf } from "@/lib/renovation";
+import { euro, suggestSplit } from "@/lib/shopping";
 import type { Fund } from "@/lib/types";
 import { useApp } from "./app";
 import { I } from "./icons";
@@ -49,21 +49,58 @@ function DepotRow({ id, s, onAmount }: { id: "bouwdepot" | "verduurzaming"; s: F
   );
 }
 
+const STAGE_LABEL: Record<Stage, string> = { idee: "Idee", gekozen: "Gekozen", besteld: "Besteld", binnen: "In huis" };
+const dash = (n: number) => (n ? euro(n) : "–");
+
+/** Rows furnishing and jobs, columns the four stages of the money: the whole pipeline in one table. */
+function StageTable({ items, reno, all }: { items: Stages; reno: Stages; all: Stages }) {
+  const row = (label: string, s: Stages, strong?: boolean) => (
+    <tr className={strong ? "total" : undefined}>
+      <th scope="row">{label}</th>
+      {STAGES.map((st) => (
+        <td key={st} className={`r num${st === "idee" ? " muted" : ""}`}>
+          {dash(s[st].value)}
+        </td>
+      ))}
+    </tr>
+  );
+  return (
+    <div className="stack tight">
+      <table className="stagetable">
+        <thead>
+          <tr>
+            <td />
+            {STAGES.map((st) => (
+              <th key={st} scope="col" className={`r stage-${st}`}>
+                {STAGE_LABEL[st]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {row("Inrichting", items)}
+          {row("Verbouwing", reno)}
+        </tbody>
+        <tfoot>{row("Totaal", all, true)}</tfoot>
+      </table>
+      <p className="tiny muted">Bij klussen: gepland telt als gekozen, bezig als besteld en klaar als in huis. Ideeën tellen niet mee in het totaal.</p>
+    </div>
+  );
+}
+
 /**
- * The money of the house on one card: what has been chosen against the budget, and where it
- * is paid from: the two deposits (with what is left) and your own money.
+ * The money of the house on one card: how much is spent, chosen and still an idea (the pipeline),
+ * against the budget, and where it is paid from: the two deposits (with what is left) and your own money.
  */
 export function FinanceOverview() {
   const { project, update, toast } = useApp();
   const f = finance(project);
-  const t = totals(project.items);
   const reno = renovationOf(project);
-  const rt = renoTotals(reno.tasks);
   const budget = project.budget;
   const allBudget = (budget ?? 0) + (reno.budget ?? 0);
   const committed = f.total.planned;
   const left = allBudget ? allBudget - committed : undefined;
-  const combined = { ...t, planned: committed, estimated: t.estimated + rt.estimated, spent: f.total.spent };
+  const st = f.stages.all;
   const own = f.funds.eigen;
   const sources: { id: Fund; label: string; value: number }[] = [
     { id: "bouwdepot", label: "Bouwdepot", value: f.funds.bouwdepot.planned },
@@ -75,59 +112,72 @@ export function FinanceOverview() {
       const funds = { ...p.funds, [id]: n };
       return { ...p, funds: funds.bouwdepot === undefined && funds.verduurzaming === undefined ? undefined : funds };
     });
+  const everything = committed + st.idee.value;
 
   return (
     <section className="card finance" aria-label="Financieel overzicht">
       <div className="finance-grid">
-        <div className="stack budget-card" style={{ gap: 16 }}>
-          <h2>Geld</h2>
-          <div className="stack tight">
-            <span className="money-big num">{euro(committed)}</span>
-            <span className={`small ${left !== undefined && left < 0 ? "error strong" : "muted"}`}>
-              {left === undefined ? "gekozen, besteld en geklust. Stel een budget in om te zien wat er nog over is." : left >= 0 ? `van ${euro(allBudget)} budget · nog ${euro(left)} te besteden` : `${euro(-left)} boven je budget van ${euro(allBudget)}`}
-            </span>
+        <div className="stack budget-card" style={{ gap: 18 }}>
+          <h2>Financieel overzicht</h2>
+
+          <div className="tiles">
+            <div className="tile">
+              <span className="tile-label">Uitgegeven</span>
+              <span className="tile-value num">{euro(f.total.spent)}</span>
+              <span className="tile-sub">besteld, bezig of klaar</span>
+            </div>
+            <div className="tile">
+              <span className="tile-label">Gekozen</span>
+              <span className="tile-value num">{euro(st.gekozen.value)}</span>
+              <span className="tile-sub">nog te bestellen</span>
+            </div>
+            <div className="tile strong">
+              <span className="tile-label">Totaal verwacht</span>
+              <span className="tile-value num">{euro(committed)}</span>
+              <span className="tile-sub">uitgegeven + gekozen</span>
+            </div>
+            <div className="tile muted">
+              <span className="tile-label">Nog ideeën</span>
+              <span className="tile-value num">{euro(st.idee.value)}</span>
+              <span className="tile-sub">tellen niet mee</span>
+            </div>
           </div>
-          <BudgetBar totals={combined} budget={allBudget || undefined} />
-          <div className="legend">
-            <span>
-              <i style={{ background: "var(--ok)" }} />
-              Besteld of klaar
-            </span>
-            <span>
-              <i style={{ background: "var(--ink)" }} />
-              Gekozen
-            </span>
-            <span>
-              <i style={{ background: "var(--accent)" }} />
-              Geschat
-            </span>
-          </div>
-          {f.ideas > 0 && (
-            <p className="small muted">
-              Kies je alle ideeën ook, dan is het ± {euro(committed + f.ideas)}
-              {allBudget ? (committed + f.ideas <= allBudget ? ` en blijft er ${euro(allBudget - committed - f.ideas)} over.` : `: ${euro(committed + f.ideas - allBudget)} boven je budget.`) : "."}
-            </p>
-          )}
-          <dl className="split">
-            <div>
-              <dt>Inrichting</dt>
-              <dd className="num">{euro(f.items.planned)}</dd>
-            </div>
-            <div>
-              <dt>Verbouwing</dt>
-              <dd className="num">{euro(f.reno.planned)}</dd>
-            </div>
-            <div>
-              <dt>Al uitgegeven</dt>
-              <dd className="num">{euro(f.total.spent)}</dd>
-            </div>
-            {f.ideas > 0 && (
-              <div>
-                <dt title="Producten op Idee tellen pas mee als je ze kiest">Nog ideeën</dt>
-                <dd className="num muted">{euro(f.ideas)}</dd>
+
+          {everything > 0 && (
+            <div className="stack tight">
+              <div className="stagebar" role="img" aria-label={STAGES.map((x) => `${STAGE_LABEL[x]} ${euro(st[x].value)}`).join(", ")}>
+                {([...STAGES].reverse() as Stage[]).filter((x) => st[x].value > 0).map((x) => (
+                  <span key={x} className={`stage-${x}`} style={{ flexGrow: st[x].value }} />
+                ))}
               </div>
+              <div className="legend">
+                {([...STAGES].reverse() as Stage[]).map((x) => (
+                  <span key={x}>
+                    <i className={`stage-dot stage-${x}`} />
+                    {STAGE_LABEL[x]} {euro(st[x].value)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <StageTable items={f.stages.items} reno={f.stages.reno} all={st} />
+
+          <div className="budgetline">
+            {left === undefined ? (
+              <p className="small muted">Stel hieronder een budget in om te zien wat er nog over is.</p>
+            ) : left >= 0 ? (
+              <p className="small">
+                Budget <strong className="num">{euro(allBudget)}</strong>: <strong className="num">{euro(left)}</strong> nog te besteden
+                {st.idee.value > 0 && (everything <= allBudget ? `. Met alle ideeën erbij blijft er ${euro(allBudget - everything)} over.` : `. Met alle ideeën erbij zit je ${euro(everything - allBudget)} boven je budget.`)}
+              </p>
+            ) : (
+              <p className="small error strong">
+                {euro(-left)} boven je budget van {euro(allBudget)}.
+              </p>
             )}
-          </dl>
+          </div>
+
           <label className="field">
             Budget voor de inrichting
             <EuroInput value={budget} onChange={(b) => update((p) => ({ ...p, budget: b }))} placeholder="bijv. 15000" />

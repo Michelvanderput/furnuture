@@ -1,6 +1,6 @@
 import { renovationOf, taskCost } from "./renovation";
-import { isBought, isChosen, lineCost, mainItems } from "./shopping";
-import type { Fund, Project } from "./types";
+import { lineCost, mainItems } from "./shopping";
+import type { Fund, Project, Task } from "./types";
 
 /** The ways to pay, in the order they are shown. Own money has no fixed amount: it is what the deposits do not cover. */
 export const FUNDS: { id: Fund; label: string; short: string }[] = [
@@ -29,6 +29,18 @@ export interface FundSummary {
   count: number;
 }
 
+/** Where money is on its way: an idea, chosen (or a job planned), ordered (or a job under way), in the house (or a job done). */
+export type Stage = "idee" | "gekozen" | "besteld" | "binnen";
+export const STAGES: Stage[] = ["idee", "gekozen", "besteld", "binnen"];
+export interface StageSum {
+  value: number;
+  count: number;
+}
+export type Stages = Record<Stage, StageSum>;
+
+/** A job's stage: until it starts it is "chosen" (it is on the list), then ordered, then in the house. */
+export const taskStage = (t: Pick<Task, "status">): Stage => (t.status === "klaar" ? "binnen" : t.status === "bezig" ? "besteld" : "gekozen");
+
 export interface Finance {
   funds: Record<Fund, FundSummary>;
   /** Furnishing: chosen, ordered or in the house. */
@@ -38,6 +50,8 @@ export interface Finance {
   total: { planned: number; spent: number; open: number };
   /** Products still on Idee: not in any total yet. */
   ideas: number;
+  /** The money per stage, for furnishing, for jobs and together (ideas are listed but not part of `total`). */
+  stages: { items: Stages; reno: Stages; all: Stages };
 }
 
 /**
@@ -47,9 +61,14 @@ export interface Finance {
 export function finance(p: Project): Finance {
   const empty = (id: Fund): FundSummary => ({ id, planned: 0, spent: 0, open: 0, count: 0 });
   const funds: Record<Fund, FundSummary> = { eigen: empty("eigen"), bouwdepot: empty("bouwdepot"), verduurzaming: empty("verduurzaming") };
-  const out: Finance = { funds, items: { planned: 0, spent: 0, count: 0 }, reno: { planned: 0, spent: 0, count: 0 }, total: { planned: 0, spent: 0, open: 0 }, ideas: 0 };
+  const none = (): Stages => ({ idee: { value: 0, count: 0 }, gekozen: { value: 0, count: 0 }, besteld: { value: 0, count: 0 }, binnen: { value: 0, count: 0 } });
+  const stages = { items: none(), reno: none(), all: none() };
+  const out: Finance = { funds, items: { planned: 0, spent: 0, count: 0 }, reno: { planned: 0, spent: 0, count: 0 }, total: { planned: 0, spent: 0, open: 0 }, ideas: 0, stages };
 
-  const book = (kind: "items" | "reno", fund: Fund | undefined, value: number, spent: boolean) => {
+  const book = (kind: "items" | "reno", fund: Fund | undefined, value: number, stage: Stage) => {
+    for (const s of [stages[kind][stage], stages.all[stage]]) (s.value += value), s.count++;
+    if (stage === "idee") return;
+    const spent = stage === "besteld" || stage === "binnen";
     const f = funds[fund ?? "eigen"];
     f.planned += value;
     f.count++;
@@ -58,12 +77,9 @@ export function finance(p: Project): Finance {
     out[kind].count++;
     if (spent) out[kind].spent += value;
   };
-  for (const i of mainItems(p.items)) {
-    const value = lineCost(i).value;
-    if (!isChosen(i)) out.ideas += value;
-    else book("items", i.fund, value, isBought(i));
-  }
-  for (const t of renovationOf(p).tasks) book("reno", t.fund, taskCost(t).value, t.status === "klaar");
+  for (const i of mainItems(p.items)) book("items", i.fund, lineCost(i).value, i.status);
+  out.ideas = stages.items.idee.value;
+  for (const t of renovationOf(p).tasks) book("reno", t.fund, taskCost(t).value, taskStage(t));
 
   for (const f of Object.values(funds)) {
     f.open = f.planned - f.spent;
