@@ -74,8 +74,8 @@ export function RoomView({ roomId }: { roomId: string }) {
               </p>
             </div>
           </div>
-          <button onClick={() => setEditing(true)}>
-            <I icon={PencilSimple} /> Bewerken
+          <button onClick={() => setEditing(true)} aria-label="Kamer bewerken">
+            <I icon={PencilSimple} /> <span className="sm-hide">Bewerken</span>
           </button>
         </div>
       </div>
@@ -91,15 +91,13 @@ export function RoomView({ roomId }: { roomId: string }) {
       )}
 
       <div className="card stack">
-        <div className="row between wrap-row">
+        <div className="row between wrap-row" style={{ alignItems: "flex-end" }}>
           <div className="stack tight">
-            <span className="eyebrow">Gekozen voor deze kamer</span>
+            <span className="small muted">Gekozen voor deze kamer</span>
             <span className="row wrap-row" style={{ alignItems: "baseline", gap: 10 }}>
-              <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.02em" }} className="num">
-                {euro(t.planned)}
-              </span>
+              <span className="money-big num">{euro(t.planned)}</span>
               {room.budget ? (
-                <span className={over ? "error strong" : "muted"}>
+                <span className={`small ${over ? "error strong" : "muted"}`}>
                   van {euro(room.budget)} {over ? `· ${euro(t.planned - room.budget)} te veel` : `· ${euro(room.budget - t.planned)} over`}
                 </span>
               ) : (
@@ -118,7 +116,7 @@ export function RoomView({ roomId }: { roomId: string }) {
             {t.estimated > 0 && <span className="chip estimate">± {euro(t.estimated)} geschat</span>}
             {t.ideas > 0 && (
               <span className="chip" title="Ideeën tellen pas mee voor het budget als je ze op Gekozen zet">
-                + {euro(t.ideas)} aan ideeën (telt nog niet mee)
+                + {euro(t.ideas)} aan ideeën, telt nog niet mee
               </span>
             )}
             {t.unpriced > 0 && <span className="chip">{t.unpriced} zonder prijs</span>}
@@ -135,9 +133,9 @@ export function RoomView({ roomId }: { roomId: string }) {
             {(
               [
                 ["alles", "Alles"],
-                ["kopen", "Nog kopen"],
-                ["gekocht", "Besteld & in huis"],
-                ["must", "Must-haves"],
+                ["kopen", "Te kopen"],
+                ["gekocht", "Besteld"],
+                ["must", "Must-have"],
               ] as [Filter, string][]
             ).map(([f, label]) => (
               <button key={f} className={filter === f ? "on" : ""} onClick={() => setFilter(f)}>
@@ -151,9 +149,6 @@ export function RoomView({ roomId }: { roomId: string }) {
               <option value="prijs">Duurste eerst</option>
               <option value="nieuw">Nieuwste eerst</option>
             </select>
-            <button className="primary" onClick={() => openAdd({ roomId: room.id })}>
-              <I icon={Plus} /> Toevoegen
-            </button>
           </div>
         </div>
 

@@ -129,3 +129,14 @@ export const RoomIcon = ({ type, size }: { type: RoomType; size?: number }) => <
 export const RenoIcon = ({ kind, size }: { kind: RenoKind; size?: number }) => <I icon={RENO_ICON[kind]} size={size} />;
 export const CategoryIcon = ({ category, size }: { category: Category; size?: number }) => <I icon={CATEGORY_ICON[category]} size={size} />;
 export { Armchair };
+
+/** The logo: a folding ruler's end, in the yellow of a carpenter's rule. */
+export function RulerMark({ size = 30 }: { size?: number }) {
+  return (
+    <svg className="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+      <rect width="64" height="64" rx="12" fill="var(--accent)" />
+      <path d="M10 12h44M10 12v26M20 12v14M30 12v20M40 12v14M54 12v26" fill="none" stroke="#1b1f22" strokeWidth="4" strokeLinecap="square" />
+      <path d="M10 50h44" stroke="#1b1f22" strokeWidth="6" strokeLinecap="square" />
+    </svg>
+  );
+}

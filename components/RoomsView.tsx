@@ -19,6 +19,31 @@ export function RoomCard({ room, hideFloor }: { room: Room; hideFloor?: boolean 
   const t = totals(itemsIn(project.items, room.id));
   const photo = roomPhotos(project.listing, room.id)[0];
   const over = !!room.budget && t.planned > room.budget;
+  if (!photo) {
+    // No photo: a compact row instead of a big empty square.
+    const detail = [
+      room.area ? `${room.area} m²` : "",
+      !hideFloor && room.floor ? room.floor : "",
+      t.count ? `${t.bought} van ${t.count} gekocht` : "nog leeg",
+      t.ideaCount ? `${t.ideaCount} nog idee` : "",
+      room.budget ? (over ? `${euro(t.planned - room.budget)} te veel` : `${euro(room.budget - t.planned)} over`) : "",
+    ].filter(Boolean);
+    return (
+      <a className="room-card compact" href={href({ view: "kamer", id: room.id })}>
+        <span className="swatch">
+          <RoomIcon type={room.type} size={24} />
+        </span>
+        <span className="grow stack" style={{ gap: 8 }}>
+          <span className="row between">
+            <h3 className="clip">{room.name}</h3>
+            <span className="total num">{euro(t.planned)}</span>
+          </span>
+          <BudgetBar totals={t} budget={room.budget} />
+          <span className={`tiny ${over ? "error strong" : "muted"}`}>{detail.join(" · ")}</span>
+        </span>
+      </a>
+    );
+  }
   return (
     <a className="room-card" href={href({ view: "kamer", id: room.id })}>
       <div className="pic">
@@ -79,7 +104,7 @@ export function RoomsView() {
         <div className="stack tight">
           <h1>Kamers</h1>
           <p className="lead">
-            {project.rooms.length} ruimtes · {euro(totals(project.items).planned)} gepland
+            {project.rooms.length} ruimtes · {euro(totals(project.items).planned)} gekozen
           </p>
         </div>
         <div className="row wrap-row">
@@ -129,7 +154,7 @@ export function RoomsView() {
       ) : grouped ? (
         floors.map((f) => (
           <div className="stack" key={f}>
-            <span className="eyebrow">{f || "Overig"}</span>
+            <h2>{f || "Overig"}</h2>
             <div className="grid rooms">
               {project.rooms
                 .filter((r) => (r.floor ?? "") === f)

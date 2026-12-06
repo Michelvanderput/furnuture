@@ -83,21 +83,16 @@ export function Sheet({
 export function BudgetBar({ totals, budget }: { totals: Totals; budget?: number }) {
   const max = Math.max(budget ?? 0, totals.planned, 1);
   const pct = (n: number) => `${Math.max(0, Math.min(100, (n / max) * 100))}%`;
-  const firm = totals.planned - totals.estimated - totals.spent;
+  // Ordered lines may themselves be estimates: what is left after them splits into firm and estimated.
+  const rest = Math.max(0, totals.planned - totals.spent);
+  const est = Math.min(totals.estimated, rest);
+  const firm = rest - est;
   const over = !!budget && totals.planned > budget;
   return (
     <div className={`bar${over ? " over" : ""}`} title={budget ? `${euro(totals.planned)} van ${euro(budget)}` : euro(totals.planned)}>
       <span className="spent" style={{ width: pct(totals.spent) }} />
       <span className="planned" style={{ width: pct(Math.max(0, firm)) }} />
-      <span className="estimated" style={{ width: pct(totals.estimated) }} />
-    </div>
-  );
-}
-
-export function Ring({ pct, over, children }: { pct: number; over?: boolean; children: React.ReactNode }) {
-  return (
-    <div className={`ring${over ? " over" : ""}`} style={{ "--p": Math.max(0, Math.min(100, pct)) } as React.CSSProperties}>
-      <div>{children}</div>
+      <span className="estimated" style={{ width: pct(est) }} />
     </div>
   );
 }

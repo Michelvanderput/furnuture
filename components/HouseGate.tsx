@@ -160,9 +160,7 @@ export function HouseGate({ initialName, onOpen }: { initialName?: string; onOpe
   return (
     <WelcomeLayout>
       <div className="stack" style={{ gap: 16 }}>
-        <h1>
-          Van sleutel tot <em>thuis</em>.
-        </h1>
+        <h1>Van sleutel tot thuis.</h1>
         <p className="intro">Hoe heet je woning? Met dezelfde naam open je hem op elk apparaat, ook samen met je partner.</p>
       </div>
       <form
@@ -179,7 +177,7 @@ export function HouseGate({ initialName, onOpen }: { initialName?: string; onOpe
           autoComplete="off"
           enterKeyHint="go"
           maxLength={60}
-          placeholder="Bijv. Dorpsstraat 12 Utrecht"
+          placeholder="Dorpsstraat 12 Utrecht"
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-label="Naam van je woning"
@@ -202,8 +200,8 @@ export function HouseGate({ initialName, onOpen }: { initialName?: string; onOpe
 
       {recent.length > 0 && (
         <div className="stack tight">
-          <span className="eyebrow">
-            <I icon={ClockCounterClockwise} size={14} /> Eerder geopend
+          <span className="eyebrow row" style={{ gap: 6 }}>
+            <I icon={ClockCounterClockwise} size={16} /> Eerder geopend
           </span>
           <div className="house-list">
             {recent.map((h) => (

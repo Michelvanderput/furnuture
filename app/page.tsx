@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarBlank,
-  ChartDonut,
+  Door,
   CloudArrowUp,
   CloudCheck,
   CloudSlash,
@@ -12,7 +12,7 @@ import {
   Hammer,
   Plus,
   ShoppingBag,
-  SquaresFour,
+  House,
   Warning,
   type Icon,
 } from "@phosphor-icons/react";
@@ -21,7 +21,7 @@ import { AppContext, type App } from "@/components/app";
 import { Dashboard } from "@/components/Dashboard";
 import { HouseView } from "@/components/HouseView";
 import { PlanningView } from "@/components/PlanningView";
-import { Armchair, I } from "@/components/icons";
+import { I, RulerMark } from "@/components/icons";
 import { ItemSheet } from "@/components/ItemSheet";
 import { newTask, RenovationView } from "@/components/RenovationView";
 import { RoomsView } from "@/components/RoomsView";
@@ -296,8 +296,8 @@ function Home({ house, open, onOpened, onLeave }: { house: HouseRef; open?: stri
 
   const current = route.view === "kamer" && !project.rooms.some((r) => r.id === route.id) ? ({ view: "kamers" } as Route) : route;
   const tabs: { route: Route; label: string; icon: Icon; on: boolean }[] = [
-    { route: { view: "overzicht" }, label: "Overzicht", icon: ChartDonut, on: current.view === "overzicht" },
-    { route: { view: "kamers" }, label: "Kamers", icon: SquaresFour, on: current.view === "kamers" || current.view === "kamer" },
+    { route: { view: "overzicht" }, label: "Overzicht", icon: House, on: current.view === "overzicht" },
+    { route: { view: "kamers" }, label: "Kamers", icon: Door, on: current.view === "kamers" || current.view === "kamer" },
     { route: { view: "verbouwing" }, label: "Verbouwing", icon: Hammer, on: current.view === "verbouwing" },
     { route: { view: "winkelen" }, label: "Winkelen", icon: ShoppingBag, on: current.view === "winkelen" },
     { route: { view: "planning" }, label: "Planning", icon: CalendarBlank, on: current.view === "planning" },
@@ -308,12 +308,8 @@ function Home({ house, open, onOpened, onLeave }: { house: HouseRef; open?: stri
       <header className="topbar">
         <div className="wrap">
           <a className="brand" href="#/" aria-label="furnuture, naar het overzicht">
-            <span className="logo">
-              <I icon={Armchair} size={20} weight="bold" />
-            </span>
-            <span>
-              furn<em>u</em>ture
-            </span>
+            <RulerMark />
+            <span className="wordmark">furnuture</span>
           </a>
           <nav className="tabs" aria-label="Hoofdmenu">
             {tabs.map((t) => (

@@ -1,13 +1,16 @@
 # Design System Master File
 
-> **Project decisions (furnuture, override the generated sections below where they differ)**
+> **Project decisions (furnuture, v2: "the foreman's clipboard"; they override the generated sections below wherever they differ)**
 >
-> - **Product**: an app (dashboard, lists, sheets), not a landing page: the "Scroll-Triggered Storytelling" pattern below does not apply. Layout = Minimalism & Swiss: grid-based, generous white space, clear hierarchy.
-> - **Colours**: the "Home Decoration & Interior Design" palette: warm stone greys (#78716C / #A8A29E), background #FAF5F2, amber accent #D97706 with dark text for the key actions. Text uses stone-900 #1C1917 and stone-600 #57534E (≥ 4.5:1). Status colours are semantic: green = in the house, blue = ordered, red = over budget, amber = estimate. Dark mode has its own warm tokens (see app/globals.css).
-> - **Type**: Playfair Display (headings, editorial interior feel) + Inter (UI, numbers with tabular figures) — the "Classic Elegant" pairing. Cinzel/Josefin (below) were too ornate for an app.
-> - **Icons**: Phosphor, outline ("regular") weight, one family everywhere; no emoji as icons. Decorative icons next to text are aria-hidden; icon-only buttons have a label.
-> - **Motion**: subtle (150–250 ms), fade/rise on page and list entry, press feedback by colour/opacity without layout shift, all off under prefers-reduced-motion.
-> - **Touch**: ≥ 44 px targets on touch devices; bottom tab bar on phones with safe-area insets.
+> - **Product**: a planner for the weeks between getting the key and moving day. The dashboard answers two things: how long is left (the ruler) and how much has been chosen against the budget. Not a landing page.
+> - **Signature**: the ruler on the dashboard (`components/Ruler.tsx`, `lib/ruler.ts`): a folding rule from key day to moving day, yellow up to today, with jobs and deliveries on the same scale. It "unrolls" once on load; that is the only decorative motion.
+> - **Colours** (tokens in `app/globals.css`): concrete grey ground `#ECEDE9`, paper `#FFFFFF`, graphite ink `#1B1F22`, ruler yellow `#FFC81E` (primary action, chosen, today, active tab; dark text on it), blueprint blue `#1F4DB8` (links, ordered). Green = in the house, red = over budget, yellow hatch = estimate. Dark mode has its own tokens. No cream, no terracotta, no serif.
+> - **Type**: Archivo only. Headings and big numbers wide and heavy (`font-stretch` 106–125%, weight 750–800), text at normal width. Sentence case everywhere: no all-caps eyebrows, no italic accent words.
+> - **Shape**: 6–12 px radii, flat paper on the grey ground, 1 px lines, no card shadows. Status chips are small rectangles (5 px) like price labels.
+> - **Icons**: Phosphor, one family, regular weight; filled for the active tab. The logo is a folding ruler mark (`RulerMark`).
+> - **Motion**: nothing on page change; the ruler unrolls once; press feedback by colour/opacity. All off under prefers-reduced-motion.
+> - **Touch**: ≥ 44 px targets on touch devices; bottom tab bar up to 1024 px with the active tab marked by a yellow bar on top.
+> - **Money rule**: only items that are Gekozen, Besteld or In huis count against the budget; ideas are shown separately ("nog ideeën") and never in the totals.
 
 
 > **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.

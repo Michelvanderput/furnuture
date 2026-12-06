@@ -30,27 +30,32 @@ export function HouseHero({ link }: { link?: boolean }) {
   const cover = l?.photos.find((p) => p.room === "buitenkant") ?? l?.photos.find((p) => p.room !== "plattegrond");
   const f = l?.facts ?? {};
   const chips = [f.livingArea, f.bedrooms && `${f.bedrooms} slaapkamers`, f.energyLabel && `Label ${f.energyLabel}`, f.buildYear && `Bouwjaar ${f.buildYear}`].filter(Boolean);
+  const heading = (
+    <>
+      <span className="eyebrow">Ons nieuwe huis{f.neighborhood ? ` · ${f.neighborhood}` : ""}</span>
+      <h1>{l?.title || "Ons nieuwe huis"}</h1>
+      {chips.length > 0 && (
+        <div className="facts">
+          {chips.map((c) => (
+            <span className="fact" key={c}>
+              {c}
+            </span>
+          ))}
+        </div>
+      )}
+      {link && (
+        <a className="hero-link" href="#/woning">
+          Woning, foto&apos;s en kenmerken <I icon={ArrowRight} size={14} />
+        </a>
+      )}
+    </>
+  );
+  // Without a photo there is nothing to put text on: a plain heading instead of an empty dark box.
+  if (!cover) return <div className="house-head">{heading}</div>;
   return (
     <div className="hero">
-      {cover && <Img className="cover" src={cover.url} width={1440} alt="" />}
-      <div className="content">
-        <span className="eyebrow">Ons nieuwe huis{f.neighborhood ? ` · ${f.neighborhood}` : ""}</span>
-        <h1>{l?.title || "Ons nieuwe huis"}</h1>
-        {chips.length > 0 && (
-          <div className="facts">
-            {chips.map((c) => (
-              <span className="fact" key={c}>
-                {c}
-              </span>
-            ))}
-          </div>
-        )}
-        {link && (
-          <a className="hero-link" href="#/woning">
-            Woning, foto&apos;s en kenmerken <I icon={ArrowRight} size={14} />
-          </a>
-        )}
-      </div>
+      <Img className="cover" src={cover.url} width={1440} alt="" />
+      <div className="content">{heading}</div>
     </div>
   );
 }

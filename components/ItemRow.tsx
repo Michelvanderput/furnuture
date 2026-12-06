@@ -51,8 +51,10 @@ export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item
   const room = showRoom ? project.rooms.find((r) => r.id === item.roomId) : undefined;
   const change = priceChange(item);
   const bought = isBought(item);
+  // Something still to find (no link, no price, no photo): a one-line row, not a card with an empty photo.
+  const plain = !item.url && item.price === undefined && !item.image && !item.thumb;
   return (
-    <div className={`item${bought ? " is-bought" : ""}${alt ? " alt" : ""}`}>
+    <div className={`item${bought ? " is-bought" : ""}${alt ? " alt" : ""}${plain ? " plain" : ""}`}>
       {check && (
         <button
           className={`check${item.status === "binnen" ? " on" : ""}`}
@@ -67,14 +69,20 @@ export function ItemRow({ item, alternatives = 0, showRoom, alt, check }: { item
           {item.status === "binnen" && <I icon={Check} size={16} weight="bold" />}
         </button>
       )}
-      <ItemThumb item={item} />
+      {plain ? (
+        <span className="plain-icon" aria-hidden>
+          <CategoryIcon category={item.category} size={22} />
+        </span>
+      ) : (
+        <ItemThumb item={item} />
+      )}
       <button type="button" className="info" onClick={() => openItem(item.id)}>
         <span className="title">{item.title}</span>
         <span className="meta">
           {item.shop && <span>{item.shop}</span>}
           {!item.url && item.price === undefined && <span className="chip estimate">nog kiezen</span>}
           {room && <span className="chip">{room.name}</span>}
-          {!showRoom && !item.shop && <span>{categoryLabel(item.category)}</span>}
+          {!showRoom && !item.shop && !plain && <span>{categoryLabel(item.category)}</span>}
           {item.must && (
             <span className="chip must">
               <I icon={Star} size={12} weight="fill" /> must-have

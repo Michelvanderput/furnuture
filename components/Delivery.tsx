@@ -4,9 +4,8 @@ import { ArrowRight, CalendarCheck, Hammer, Key, Package, ShoppingCart, Truck, W
 import { useState } from "react";
 import { addDays, deliveryIssue, deliveryPlan, expectedDelivery, leadLabel, orderAdvice, roomReady, shortDate, URGENT_DAYS } from "@/lib/delivery";
 import { patchItem } from "@/lib/items";
-import { daysBetween, KINDS, lateTasks, renovationOf, renoTotals, taskEnd, today } from "@/lib/renovation";
+import { daysBetween, KINDS, lateTasks, renovationOf, renoTotals, today } from "@/lib/renovation";
 import { shortName } from "@/lib/shopping";
-import { patchRenovation } from "@/lib/tasks";
 import type { Item, Project } from "@/lib/types";
 import { useApp } from "./app";
 import { CategoryIcon, I, RenoIcon } from "./icons";
@@ -141,9 +140,9 @@ export function DeliveryChip({ item }: { item: Item }) {
 // ---------------------------------------------------------------------------
 // On the dashboard
 
-/** Renovation and deliveries together: one timeline to moving day, and what needs doing now. */
+/** What needs doing now: the next job, what to order, what is on its way. Only the parts that have something. */
 export function PlanningCard() {
-  const { project, update, openTask, openItem } = useApp();
+  const { project, openTask, openItem } = useApp();
   const r = renovationOf(project);
   const plan = deliveryPlan(project);
   const rt = renoTotals(r.tasks);
@@ -152,129 +151,105 @@ export function PlanningCard() {
     .filter((x) => x.status !== "klaar")
     .sort((a, b) => (a.start ?? "9999").localeCompare(b.start ?? "9999") || KINDS[a.kind].phase - KINDS[b.kind].phase)[0];
   const now = today();
-  const toKey = r.keyDate ? daysBetween(now, r.keyDate) : undefined;
-  const toMove = r.moveDate ? daysBetween(now, r.moveDate) : undefined;
 
   const orderNow = plan.toOrder.filter((o) => o.advice.late || (o.advice.latest && daysBetween(now, o.advice.latest) <= URGENT_DAYS));
   const issues = late.length + plan.incoming.filter((d) => d.issue).length + orderNow.length;
-  const hasAnything = r.tasks.length || plan.toOrder.length || plan.incoming.length || plan.undated.length || r.keyDate || r.moveDate;
+  const showReno = rt.count > 0;
+  const showOrder = plan.toOrder.length > 0 || plan.noLead.length > 0;
+  const showIncoming = plan.incoming.length > 0 || plan.undated.length > 0;
+  if (!showReno && !showOrder && !showIncoming) return null;
 
   return (
     <div className="card stack planning">
       <div className="section-head">
-        <div className="row" style={{ gap: 10 }}>
-          <span className="icon-badge accent">
-            <I icon={CalendarCheck} size={20} />
-          </span>
-          <div>
-            <h2 style={{ fontSize: 21 }}>Planning</h2>
-            <p className="tiny muted">Verbouwing en leveringen tot de verhuisdag</p>
-          </div>
-        </div>
-        <a className="small strong row" style={{ gap: 4, marginLeft: "auto" }} href="#/planning">
-          Hele planning <I icon={ArrowRight} size={14} />
-        </a>
-        {hasAnything ? (
-          <span className={`chip ${issues ? "danger" : "ok"}`}>
-            {issues ? (
-              <>
-                <I icon={Warning} size={13} weight="bold" /> {issues} aandachtspunt{issues > 1 ? "en" : ""}
-              </>
-            ) : (
-              "Alles op schema"
-            )}
-          </span>
-        ) : null}
+        <h2>Nu te doen</h2>
+        <span className="row" style={{ gap: 12 }}>
+          {issues > 0 ? (
+            <span className="chip danger">
+              <I icon={Warning} size={13} weight="bold" /> {issues} aandachtspunt{issues > 1 ? "en" : ""}
+            </span>
+          ) : (
+            <span className="chip ok">Alles op schema</span>
+          )}
+          <a className="small strong row" style={{ gap: 4 }} href="#/planning">
+            Hele planning <I icon={ArrowRight} size={14} />
+          </a>
+        </span>
       </div>
-
-      <div className="countdowns">
-        <DateBox icon={Key} label="Sleutel" date={r.keyDate} days={toKey} onChange={(keyDate) => update(patchRenovation({ keyDate }))} />
-        <DateBox icon={Truck} label="Verhuizing" date={r.moveDate} days={toMove} min={r.keyDate} onChange={(moveDate) => update(patchRenovation({ moveDate }))} />
-      </div>
-
-      <PlanTimeline />
 
       <div className="plan-cols">
-        <div className="stack tight">
-          <span className="eyebrow">
-            <I icon={Hammer} size={14} /> Verbouwing
-          </span>
-          {rt.count ? (
-            <>
-              <div className="bar" aria-label={`${rt.doneCount} van ${rt.count} klussen klaar`}>
-                <span className="spent" style={{ width: `${(rt.doneCount / rt.count) * 100}%` }} />
-              </div>
-              <span className="tiny muted">
-                {rt.doneCount} van {rt.count} klussen klaar
-              </span>
-              {next && (
-                <button className="plan-line" onClick={() => openTask(next.id)}>
-                  <span className="icon-badge small-badge">
-                    <RenoIcon kind={next.kind} size={18} />
-                  </span>
-                  <span className="grow clip">{next.title}</span>
-                  <span className="tiny muted nowrap">{next.start ? shortDate(next.start) : "nog plannen"}</span>
-                </button>
-              )}
-              {late.length > 0 && (
-                <span className="tiny error row" style={{ gap: 4 }}>
-                  <I icon={Warning} size={14} weight="bold" /> {late.length} {late.length === 1 ? "klus is" : "klussen zijn"} niet klaar vóór de verhuizing
+        {showReno && (
+          <div className="stack tight">
+            <span className="plan-title">
+              <I icon={Hammer} size={16} /> Verbouwing
+            </span>
+            <div className="bar" aria-label={`${rt.doneCount} van ${rt.count} klussen klaar`}>
+              <span className="spent" style={{ width: `${(rt.doneCount / rt.count) * 100}%` }} />
+            </div>
+            <span className="tiny muted">
+              {rt.doneCount} van {rt.count} klussen klaar
+            </span>
+            {next && (
+              <button className="plan-line" onClick={() => openTask(next.id)}>
+                <span className="icon-badge small-badge">
+                  <RenoIcon kind={next.kind} size={18} />
                 </span>
-              )}
-            </>
-          ) : (
-            <a className="small" href="#/verbouwing">
-              Klussen toevoegen <I icon={ArrowRight} size={12} />
-            </a>
-          )}
-        </div>
+                <span className="grow clip">{next.title}</span>
+                <span className="tiny muted nowrap">{next.start ? shortDate(next.start) : "nog plannen"}</span>
+              </button>
+            )}
+            {late.length > 0 && (
+              <span className="tiny error row" style={{ gap: 4 }}>
+                <I icon={Warning} size={14} weight="bold" /> {late.length} {late.length === 1 ? "klus is" : "klussen zijn"} niet klaar vóór de verhuizing
+              </span>
+            )}
+          </div>
+        )}
 
-        <div className="stack tight">
-          <span className="eyebrow">
-            <I icon={ShoppingCart} size={14} /> Bestellen
-          </span>
-          {plan.toOrder.slice(0, 4).map(({ item, advice }) => {
-            const urgent = advice.late || (advice.latest && daysBetween(now, advice.latest) <= URGENT_DAYS);
-            return (
+        {showOrder && (
+          <div className="stack tight">
+            <span className="plan-title">
+              <I icon={ShoppingCart} size={16} /> Bestellen
+            </span>
+            {plan.toOrder.slice(0, 4).map(({ item, advice }) => {
+              const urgent = advice.late || (advice.latest && daysBetween(now, advice.latest) <= URGENT_DAYS);
+              return (
+                <button key={item.id} className="plan-line" onClick={() => openItem(item.id)}>
+                  <MiniThumb item={item} />
+                  <span className="grow clip">{shortName(item.title, 34)}</span>
+                  <span className={`tiny nowrap ${urgent ? "error strong" : "muted"}`}>
+                    {advice.late ? "nu!" : advice.latest ? `vóór ${shortDate(advice.latest)}` : leadLabel(item.leadDays!)}
+                  </span>
+                </button>
+              );
+            })}
+            {plan.toOrder.length > 4 && <span className="tiny muted">en nog {plan.toOrder.length - 4}</span>}
+            {plan.noLead.length > 0 && (
+              <span className="tiny muted">
+                {plan.noLead.length} gekozen product{plan.noLead.length > 1 ? "en" : ""} zonder levertijd
+              </span>
+            )}
+          </div>
+        )}
+
+        {showIncoming && (
+          <div className="stack tight">
+            <span className="plan-title">
+              <I icon={Package} size={16} /> Onderweg
+            </span>
+            {plan.incoming.slice(0, 4).map(({ item, date, issue }) => (
               <button key={item.id} className="plan-line" onClick={() => openItem(item.id)}>
                 <MiniThumb item={item} />
                 <span className="grow clip">{shortName(item.title, 34)}</span>
-                <span className={`tiny nowrap ${urgent ? "error strong" : "muted"}`}>
-                  {advice.late ? "nu!" : advice.latest ? `vóór ${shortDate(advice.latest)}` : leadLabel(item.leadDays!)}
+                <span className={`tiny nowrap ${issue === "na-verhuizing" ? "error strong" : issue === "voor-klaar" ? "warn strong" : "muted"}`} title={issue === "voor-klaar" ? "Vóór de kamer klaar is" : issue ? "Na de verhuizing" : undefined}>
+                  {shortDate(date)}
                 </span>
               </button>
-            );
-          })}
-          {plan.toOrder.length > 4 && <span className="tiny muted">en nog {plan.toOrder.length - 4}</span>}
-          {plan.noLead.length > 0 && (
-            <span className="tiny muted">
-              {plan.noLead.length} gekozen product{plan.noLead.length > 1 ? "en" : ""} zonder levertijd
-            </span>
-          )}
-          {!plan.toOrder.length && !plan.noLead.length && <span className="tiny muted">Niets om nu te bestellen.</span>}
-        </div>
-
-        <div className="stack tight">
-          <span className="eyebrow">
-            <I icon={Package} size={14} /> Leveringen
-          </span>
-          {plan.incoming.slice(0, 4).map(({ item, date, issue }) => (
-            <button key={item.id} className="plan-line" onClick={() => openItem(item.id)}>
-              <MiniThumb item={item} />
-              <span className="grow clip">{shortName(item.title, 34)}</span>
-              <span className={`tiny nowrap ${issue === "na-verhuizing" ? "error strong" : issue === "voor-klaar" ? "warn strong" : "muted"}`} title={issue === "voor-klaar" ? "Vóór de kamer klaar is" : issue ? "Na de verhuizing" : undefined}>
-                {shortDate(date)}
-              </span>
-            </button>
-          ))}
-          {plan.incoming.length > 4 && <span className="tiny muted">en nog {plan.incoming.length - 4}</span>}
-          {plan.undated.length > 0 && (
-            <span className="tiny muted">
-              {plan.undated.length} besteld zonder leverdatum
-            </span>
-          )}
-          {!plan.incoming.length && !plan.undated.length && <span className="tiny muted">{plan.arrived ? `${plan.arrived} al in huis, niets onderweg.` : "Nog niets besteld."}</span>}
-        </div>
+            ))}
+            {plan.incoming.length > 4 && <span className="tiny muted">en nog {plan.incoming.length - 4}</span>}
+            {plan.undated.length > 0 && <span className="tiny muted">{plan.undated.length} besteld zonder leverdatum</span>}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -288,131 +263,13 @@ export function DateBox({ icon, label, date, days, min, onChange }: { icon: type
       </span>
       <span className="stack" style={{ gap: 0 }}>
         <span className="tiny muted">{label}</span>
-        <strong className="small">{days === undefined ? "datum?" : days > 1 ? `over ${days} dagen` : days === 1 ? "morgen" : days === 0 ? "vandaag" : shortDate(date!)}</strong>
+        <strong className="small">{date ? shortDate(date) : "Kies een datum"}</strong>
+        {date && days !== undefined && (
+          <span className="tiny muted">{days > 1 ? `over ${days} dagen` : days === 1 ? "morgen" : days === 0 ? "vandaag" : "geweest"}</span>
+        )}
       </span>
       <input type="date" aria-label={`Datum ${label.toLowerCase()}`} value={date ?? ""} min={min} onChange={(e) => onChange(e.target.value || undefined)} />
     </label>
-  );
-}
-
-/** Weeks from now to moving day: jobs as bars, deliveries as dots, order-by days as rings. */
-function PlanTimeline() {
-  const { project, openTask, openItem } = useApp();
-  const r = renovationOf(project);
-  const plan = deliveryPlan(project);
-  const now = today();
-  const tasks = r.tasks.filter((t) => t.start).map((t) => ({ t, start: t.start!, end: taskEnd(t)! }));
-  const deliveries = plan.incoming;
-  const orders = plan.toOrder.filter((o) => o.advice.latest).map((o) => ({ item: o.item, date: o.advice.latest! < now ? now : o.advice.latest! }));
-  const dates = [now, r.keyDate, r.moveDate, ...tasks.flatMap((x) => [x.start, x.end]), ...deliveries.map((d) => d.date), ...orders.map((o) => o.date)].filter((d): d is string => !!d).sort();
-  if (dates.length < 2 && !tasks.length) return null;
-  const from = addDays(dates[0], -2);
-  let to = addDays(dates.at(-1)!, 3);
-  if (daysBetween(from, to) < 28) to = addDays(from, 28);
-  const span = daysBetween(from, to);
-  const x = (d: string) => `${(daysBetween(from, d) / span) * 100}%`;
-  const w = (a: string, b: string) => `${Math.max(((daysBetween(a, b) + 1) / span) * 100, 0.8)}%`;
-
-  // Jobs side by side get their own line (at most three).
-  const lines: string[] = [];
-  const placed = tasks
-    .sort((a, b) => a.start.localeCompare(b.start))
-    .map((x) => {
-      let n = lines.findIndex((end) => end < x.start);
-      if (n < 0) n = lines.length < 3 ? lines.push("") - 1 : lines.indexOf([...lines].sort()[0]);
-      lines[n] = x.end;
-      return { ...x, line: n };
-    });
-
-  // Deliveries on the same day become one dot.
-  const byDay = new Map<string, typeof deliveries>();
-  for (const d of deliveries) byDay.set(d.date, [...(byDay.get(d.date) ?? []), d]);
-
-  const step = span > 120 ? 28 : span > 56 ? 14 : 7;
-  const ticks: string[] = [];
-  for (let d = from; d <= to; d = addDays(d, 1)) if (parse(d).getUTCDay() === 1) ticks.push(d);
-  const shown = ticks.filter((_, i) => i % (step / 7) === 0);
-
-  return (
-    <div className="plan-tl" role="group" aria-label="Planning tot de verhuizing">
-      <div className="plan-lane">
-        <span className="plan-label">Klussen</span>
-        <div className="plan-track" style={{ height: Math.max(1, lines.length) * 12 + 8 }}>
-          {shown.map((d) => (
-            <i key={d} className="plan-grid" style={{ left: x(d) }} />
-          ))}
-          {placed.map(({ t, start, end, line }) => (
-            <button
-              key={t.id}
-              className={`plan-bar reno-${t.status}${r.moveDate && t.beforeMove && end > r.moveDate && t.status !== "klaar" ? " late" : ""}`}
-              style={{ left: x(start), width: w(start, end), top: 4 + line * 12 }}
-              onClick={() => openTask(t.id)}
-              title={`${t.title}: ${shortDate(start)} – ${shortDate(end)}`}
-              aria-label={`${t.title}, ${shortDate(start)} tot ${shortDate(end)}`}
-            />
-          ))}
-          <Markers x={x} keyDate={r.keyDate} moveDate={r.moveDate} now={now} />
-        </div>
-      </div>
-      <div className="plan-lane">
-        <span className="plan-label">Levering</span>
-        <div className="plan-track">
-          {shown.map((d) => (
-            <i key={d} className="plan-grid" style={{ left: x(d) }} />
-          ))}
-          {[...byDay].map(([day, list]) => {
-            const bad = list.some((d) => d.issue === "na-verhuizing");
-            const warn = list.some((d) => d.issue === "voor-klaar");
-            return (
-              <button
-                key={day}
-                className={`plan-dot${bad ? " bad" : warn ? " warn" : ""}`}
-                style={{ left: x(day) }}
-                onClick={() => openItem(list[0].item.id)}
-                title={`${shortDate(day)}: ${list.map((d) => d.item.title).join(", ")}`}
-                aria-label={`${shortDate(day)}: ${list.map((d) => d.item.title).join(", ")}`}
-              >
-                {list.length > 1 ? list.length : ""}
-              </button>
-            );
-          })}
-          {orders.map(({ item, date }) => (
-            <button key={item.id} className="plan-dot order" style={{ left: x(date) }} onClick={() => openItem(item.id)} title={`Uiterlijk ${shortDate(date)} bestellen: ${item.title}`} aria-label={`Uiterlijk ${shortDate(date)} bestellen: ${item.title}`} />
-          ))}
-          <Markers x={x} keyDate={r.keyDate} moveDate={r.moveDate} now={now} />
-        </div>
-      </div>
-      <div className="plan-lane scale">
-        <span className="plan-label" />
-        <div className="plan-track">
-          {shown.filter((d) => daysBetween(from, d) / span < 0.94).map((d) => (
-            <span key={d} style={{ left: x(d) }}>
-              {shortDate(d)}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className="plan-legend tiny muted">
-        <span>
-          <i className="lg bar todo" /> klus, nog regelen
-        </span>
-        <span>
-          <i className="lg bar" /> klus gepland
-        </span>
-        <span>
-          <i className="lg dot" /> levering
-        </span>
-        <span>
-          <i className="lg ring" /> uiterlijk bestellen
-        </span>
-        <span>
-          <i className="lg line key" /> sleutel
-        </span>
-        <span>
-          <i className="lg line move" /> verhuizing
-        </span>
-      </div>
-    </div>
   );
 }
 
@@ -420,16 +277,4 @@ function PlanTimeline() {
 function MiniThumb({ item }: { item: Item }) {
   const src = item.thumb ?? item.image;
   return <span className="plan-thumb">{src ? <Img src={src} width={64} alt="" loading="lazy" /> : <CategoryIcon category={item.category} size={16} />}</span>;
-}
-
-const parse = (s: string) => new Date(`${s}T12:00:00Z`);
-
-function Markers({ x, keyDate, moveDate, now }: { x: (d: string) => string; keyDate?: string; moveDate?: string; now: string }) {
-  return (
-    <>
-      <i className="plan-mark now" style={{ left: x(now) }} title="Vandaag" />
-      {keyDate && <i className="plan-mark key" style={{ left: x(keyDate) }} title={`Sleutel ${shortDate(keyDate)}`} />}
-      {moveDate && <i className="plan-mark move" style={{ left: x(moveDate) }} title={`Verhuizing ${shortDate(moveDate)}`} />}
-    </>
-  );
 }

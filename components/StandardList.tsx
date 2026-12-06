@@ -159,43 +159,28 @@ export function HouseStarter({ project }: { project: Project }) {
   return (
     <div className="card stack">
       <div className="card-head">
-        <div className="title">
-          <span className="icon-badge accent">
-            <I icon={ListChecks} size={20} />
-          </span>
-          <div>
-            <h2 style={{ fontSize: 21 }}>Snel starten</h2>
-            <p className="tiny muted">Wat een huis als dit nodig heeft, per kamer. Vink daarna per kamer aan wat je nog meer wilt.</p>
-          </div>
+        <div>
+          <h2>Zet de must-haves op je lijst</h2>
+          <p className="small muted" style={{ marginTop: 4 }}>
+            {pending.length} dingen in {new Set(pending.map((p) => p.r.id)).size} kamers, samen ± {euro(est.must)}. Alles van de standaardlijsten is ± {euro(est.all)}.
+          </p>
         </div>
         <TierPicker tier={tier} onChange={setTier} />
       </div>
-      <div className="grid stats" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
-        <div className="stat">
-          <span className="label">Must-haves</span>
-          <span className="value">± {euro(est.must)}</span>
-          <span className="sub">voor de verhuisdag</span>
-        </div>
-        <div className="stat">
-          <span className="label">Compleet ingericht</span>
-          <span className="value">± {euro(est.all)}</span>
-          <span className="sub">alles van de standaardlijsten</span>
-        </div>
-      </div>
       <div className="row wrap-row">
         <button
-          className="primary"
+          className="accent"
           onClick={() => {
             const before = project;
             update(addItems(pending.map(({ r, x }) => itemFrom(x, r.id, tier, newId()))));
             toast(`${pending.length} must-haves in ${new Set(pending.map((p) => p.r.id)).size} kamers op de lijst`, () => update(() => before));
           }}
         >
-          <I icon={Star} weight="fill" /> Must-haves van alle kamers ({pending.length})
+          <I icon={Star} weight="fill" /> Alle must-haves ({pending.length})
         </button>
         {project.budget === undefined && (
           <button className="soft" onClick={() => update((p) => ({ ...p, budget: Math.round(est.all / 500) * 500 }))}>
-            Gebruik ± {euro(Math.round(est.all / 500) * 500)} als budget
+            Neem ± {euro(Math.round(est.all / 500) * 500)} als budget
           </button>
         )}
       </div>

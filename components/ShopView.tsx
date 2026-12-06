@@ -83,7 +83,7 @@ export function ShopView() {
           <button onClick={() => shareOrDownload(new Blob([planCsv(project)], { type: "text/csv" }), backupFileName(project).replace(/\.json$/, ".csv"))}>
             <I icon={DownloadSimple} /> Excel
           </button>
-          <button className="icon" onClick={() => window.print()} aria-label="Printen" title="Printen">
+          <button className="icon print-btn" onClick={() => window.print()} aria-label="Printen" title="Printen">
             <I icon={Printer} />
           </button>
         </div>

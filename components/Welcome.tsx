@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { fileToDataUrl } from "@/lib/images";
 import type { FundaResult } from "@/lib/types";
-import { ArrowLeft, ArrowRight, Camera, Hammer, HouseLine, ListChecks, Wallet, type Icon } from "@phosphor-icons/react";
-import { Armchair, I } from "./icons";
+import { ArrowLeft, ArrowRight, Camera } from "@phosphor-icons/react";
+import { I, RulerMark } from "./icons";
 import { PasteButton } from "./PasteButton";
 
 /** Loads a house from Funda (via our server, or the fallbacks when Funda blocks that). */
@@ -60,26 +60,27 @@ export function Welcome({
           </button>
         )}
         <div className="stack" style={{ gap: 16 }}>
-          <h1>
-            Welkom, <em>{name}</em>.
-          </h1>
-          <p className="intro">
-            Deze woning is nieuw. Haal 'm op vanaf Funda: wij maken de kamers aan, jij verzamelt per kamer wat je gaat kopen en wat er verbouwd moet worden.
-          </p>
+          <h1>Welkom, {name}.</h1>
+          <p className="intro">Deze woning is nieuw. Start met een standaardindeling (woonkamer, keuken, slaapkamer…) die je zelf aanpast, of haal de indeling en foto&apos;s uit Funda.</p>
         </div>
+        <BlankStart onBlank={onBlank} />
+        {children}
         <div className="stack tight">
-          <p className="small">
+          <strong>Of haal de woning uit Funda</strong>
+          <p className="small hide-touch">
             Sleep <FundaBookmarklet /> naar je bladwijzerbalk, open de woning op Funda en klik erop. Dit werkt in je eigen browser, zonder dat onze server Funda
             hoeft te benaderen.
           </p>
+          <p className="small show-touch">
+            Op een telefoon of iPad werkt de bladwijzer lastig. Gebruik daarvoor de computer, of plak hieronder de link of de paginabron.
+          </p>
         </div>
-        {children}
         <details open={!!error}>
-          <summary>Lukt het niet via de bladwijzer?</summary>
+          <summary>Link of paginabron plakken</summary>
           <div className="stack">
             <p className="tiny muted">
               De route hieronder haalt de pagina via onze server op, wat niet overeenkomt met de gebruiksvoorwaarden van Funda — gebruik 'm alleen als de
-              bladwijzer hierboven niet werkt.
+              bladwijzer niet werkt.
             </p>
             <form
               className="url-bar"
@@ -110,7 +111,6 @@ export function Welcome({
                 </button>
               </div>
             </div>
-            <BlankStart onBlank={onBlank} />
           </div>
         </details>
     </WelcomeLayout>
@@ -123,16 +123,12 @@ export function WelcomeLayout({ children }: { children: React.ReactNode }) {
     <div className="welcome">
       <main className="panel">
         <div className="brand">
-          <span className="logo">
-            <I icon={Armchair} size={20} weight="bold" />
-          </span>
-          <span>
-            furn<em>u</em>ture
-          </span>
+          <RulerMark size={34} />
+          <span className="wordmark">furnuture</span>
         </div>
         {children}
       </main>
-      <div className="art" style={{ backgroundImage: `url(${ART})` }} aria-hidden />
+      <div className="art" aria-hidden />
     </div>
   );
 }
@@ -141,28 +137,20 @@ export function Features() {
   return (
     <div className="features">
       {FEATURES.map((f) => (
-        <div className="feature" key={f.title}>
-          <span className="icon-badge">
-            <I icon={f.icon} size={20} />
-          </span>
-          <span>
-            <strong>{f.title}</strong>
-            {f.text}
-          </span>
-        </div>
+        <p className="feature" key={f.title}>
+          <strong>{f.title}</strong>
+          {f.text}
+        </p>
       ))}
     </div>
   );
 }
 
-/** Interior photo for the welcome screen (Unsplash, free to use). */
-const ART = "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1400&q=75";
-
-const FEATURES: { icon: Icon; title: string; text: string }[] = [
-  { icon: HouseLine, title: "Kamers uit Funda", text: "Foto's, m² en indeling van je nieuwe huis." },
-  { icon: ListChecks, title: "Lijst per kamer", text: "Plak een link uit elke webshop: foto, prijs en maten komen vanzelf." },
-  { icon: Hammer, title: "Verbouwing gepland", text: "Klussen, offertes en een planning tot de verhuisdag." },
-  { icon: Wallet, title: "Budget in beeld", text: "Inrichting en verbouwing samen, per kamer en per winkel." },
+const FEATURES: { title: string; text: string }[] = [
+  { title: "Kamers uit Funda", text: "Foto's, m² en indeling van je nieuwe huis." },
+  { title: "Lijst per kamer", text: "Plak een link uit elke webshop: foto, prijs en maten komen vanzelf." },
+  { title: "Verbouwing gepland", text: "Klussen, offertes en een planning tot de verhuisdag." },
+  { title: "Budget in beeld", text: "Inrichting en verbouwing samen, per kamer en per winkel." },
 ];
 
 function BlankStart({ onBlank }: { onBlank: (photos: string[]) => void | Promise<void> }) {
@@ -176,16 +164,12 @@ function BlankStart({ onBlank }: { onBlank: (photos: string[]) => void | Promise
     }
   };
   return (
-    <div className="stack tight">
-      <p className="small">
-        <strong>Zonder Funda:</strong> begin leeg en voeg zelf kamers toe (foto&apos;s erbij mag, hoeft niet).
-      </p>
-      <div className="row wrap-row">
-        <button className="primary" disabled={busy} onClick={() => go([])}>
+    <div className="row wrap-row">
+        <button className="accent" disabled={busy} onClick={() => go([])}>
           {busy ? <span className="spinner" /> : "Leeg beginnen"}
         </button>
         <label className="btn">
-          <I icon={Camera} /> Met foto&apos;s
+          <I icon={Camera} /> Begin met foto&apos;s
           <input
             type="file"
             accept="image/*"
@@ -200,7 +184,6 @@ function BlankStart({ onBlank }: { onBlank: (photos: string[]) => void | Promise
             }}
           />
         </label>
-      </div>
     </div>
   );
 }
@@ -226,7 +209,7 @@ function FundaBookmarklet() {
         alert("Sleep deze knop naar je bladwijzerbalk en klik erop als je op een Funda-woning bent.");
       }}
     >
-      <I icon={Armchair} size={14} /> Naar furnuture
+      <I icon={ArrowRight} size={14} /> Naar furnuture
     </a>
   );
 }

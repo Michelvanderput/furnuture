@@ -72,6 +72,7 @@ export function PlanningView() {
   const nextWeek = upcoming.filter((e) => e.date <= addDays(now, 7)).length;
   const calendarUrl = house.id && typeof location !== "undefined" ? `${location.host}/api/houses/${house.id}/agenda.ics` : null;
   const premium = usePremium(house);
+  const empty = events.length === 0 && unplanned.length === 0;
 
   return (
     <section className="page">
@@ -79,10 +80,10 @@ export function PlanningView() {
         <div>
           <h1>Planning</h1>
           <p className="lead">
-            {upcoming.length ? `${upcoming.length} dingen gepland · ${nextWeek} in de komende 7 dagen` : "Nog niets met een datum: plan klussen, zet levertijden of bestel iets."}
+            {upcoming.length ? `${upcoming.length} dingen gepland · ${nextWeek} in de komende 7 dagen` : "Nog niets met een datum."}
           </p>
         </div>
-        <div className="row wrap-row">
+        <div className="row wrap-row" hidden={empty}>
           {calendarUrl && premium === false ? (
             <PremiumUpsell text="Agenda-koppeling is een Premium-functie." />
           ) : calendarUrl ? (
@@ -123,7 +124,7 @@ export function PlanningView() {
         </div>
       </div>
 
-      <div className="countdowns">
+      <div className="countdowns" hidden={!!(r.keyDate && r.moveDate)}>
         <DateBox icon={Key} label="Sleutel" date={r.keyDate} days={r.keyDate ? daysBetween(now, r.keyDate) : undefined} onChange={(keyDate) => update(patchRenovation({ keyDate }))} />
         <DateBox
           icon={Truck}
@@ -134,6 +135,13 @@ export function PlanningView() {
           onChange={(moveDate) => update(patchRenovation({ moveDate }))}
         />
       </div>
+
+      {empty && (
+        <div className="empty">
+          <strong>Nog niets te plannen</strong>
+          <span className="small">Zet hierboven de sleutel- en verhuisdatum, plan een klus bij Verbouwing, of geef een bestelde bank een levertijd. Alles verschijnt dan hier.</span>
+        </div>
+      )}
 
       {attention.length > 0 && (
         <div className="card stack tight attention">
@@ -146,7 +154,7 @@ export function PlanningView() {
         </div>
       )}
 
-      <div className="row wrap-row between planning-controls">
+      <div className="row wrap-row between planning-controls" hidden={empty}>
         <div className="segmented" role="tablist" aria-label="Weergave">
           {(
             [
@@ -193,9 +201,9 @@ export function PlanningView() {
         </div>
       </div>
 
-      {view === "agenda" && <AgendaList events={shown} now={now} />}
-      {view === "maand" && <MonthView events={shown} now={now} />}
-      {view === "kamers" && <RoomsTimeline events={shown} now={now} />}
+      {!empty && view === "agenda" && <AgendaList events={shown} now={now} />}
+      {!empty && view === "maand" && <MonthView events={shown} now={now} />}
+      {!empty && view === "kamers" && <RoomsTimeline events={shown} now={now} />}
 
       {unplanned.length > 0 && <UnplannedList list={unplanned} onTask={(id, start) => update(patchTask(id, { start }))} onItem={(id, patch) => update(patchItem(id, patch))} />}
     </section>

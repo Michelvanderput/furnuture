@@ -12,7 +12,8 @@ Live: https://furnuture-nine.vercel.app
 - **Lijst per kamer**: plak een link uit (bijna) elke webshop; titel, foto, prijs, maten en soort komen vanzelf. Meerdere links tegelijk, of plak een link ergens op de pagina. Ook "nog te vinden"-items met een richtprijs.
 - **Status** per item: 💡 idee → 💚 gekozen → 📦 besteld → ✅ in huis. Aantal, must-have, notitie, maten.
 - **Opties vergelijken**: zet alternatieven naast elkaar (prijsverschil, maten) en kies er één; alleen de gekozen versie telt mee.
-- **Budget**: totaalbudget, slim verdeeld over de kamers, per kamer een voortgangsbalk (besteld / gepland / geschat).
+- **Overzicht**: een liniaal van sleuteldag tot verhuisdag (vandaag, klussen en leveringen op dezelfde schaal), wat nu te doen valt, en één blok met geld: alleen wat gekozen, besteld of in huis is telt mee voor het budget; ideeën staan apart.
+- **Budget**: totaalbudget, slim verdeeld over de kamers, per kamer een voortgangsbalk (besteld / gekozen / geschat).
 - **Winkelen**: per winkel (alles bij IKEA in één keer bestellen), per status, en cijfers per kamer en per soort. Prijzen checken (prijsdalingen worden getoond), delen als tekst (WhatsApp), Excel (CSV), printen.
 - **Verbouwing**: klussen per kamer en voor het hele huis, voorstellen op basis van m², bouwjaar en energielabel, offertes (ook uit een foto), een automatische planning vanaf de sleuteldatum en een waarschuwing als iets na de verhuisdag klaar is.
 - **Planning**: alles met een datum op één plek: sleutel en verhuisdag, klussen, leveringen en de laatste dag om te bestellen. Als agenda per week, als maandkalender of per kamer op een tijdlijn (met wanneer elke kamer klaar is), met filters, aandachtspunten (te laat, te vroeg, nu bestellen) en een lijst van wat nog geen datum heeft, direct in te vullen. Met online opslag als agenda-abonnement voor iPhone, Google of Outlook (`/api/houses/<id>/agenda.ics`, werkt zichzelf bij); anders als agendabestand.
